@@ -21,6 +21,11 @@ const MODULI: Modulo[] = [
     descr: 'Mod. 01126MOD04 rev. 1: trasferimento (anche andata e ritorno), invio di materiale biologico o dimissione in ambulanza decisa dal medico; mezzo, urgenza e presìdi necessari. Compilabile e stampabile.',
   },
   {
+    to: '/modulo-laboratorio',
+    titolo: 'Richiesta esami urgenti di laboratorio (cartacea)',
+    descr: 'Strumento 5 della PA.DAIO.08 (2024), da usare se gli applicativi aziendali sono bloccati: esami per colore del tappo, profili liquor e malaria, inoltro campione e ritiro referto. Compilabile e stampabile.',
+  },
+  {
     to: '/modulo-radiologia',
     titolo: 'Richiesta prestazione radiologica (cartacea)',
     descr: 'Strumento 7 ASL Toscana Centro, da usare se gli applicativi aziendali sono bloccati: metodica, esami, inquadramento clinico, MDC/gravidanza/PM, priorità e trasporto. Compilabile e stampabile.',
