@@ -4,17 +4,22 @@ export const IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(
 export async function creaPdfModulo(nomeFile: string, id = 'modulo-stampa'): Promise<File> {
   const el = document.getElementById(id)!
   const [{ toPng }, { jsPDF }] = await Promise.all([import('html-to-image'), import('jspdf')])
-  el.classList.add('in-pdf')
+  // Moduli di più pagine: #modulo-stampa.multipagina contiene un .foglio per pagina (quelli .nascosta si saltano).
+  const pagine = el.classList.contains('multipagina') ? [...el.querySelectorAll<HTMLElement>(':scope > .foglio:not(.nascosta)')] : [el]
   const ph = [...el.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[placeholder]')].map((i) => [i, i.placeholder] as const)
   ph.forEach(([i]) => { i.placeholder = '' })
+  pagine.forEach((p) => p.classList.add('in-pdf'))
   try {
-    const png = await toPng(el, { pixelRatio: 3, backgroundColor: '#ffffff' })
     const doc = new jsPDF({ unit: 'mm', format: 'a4' })
-    const r = el.offsetHeight / el.offsetWidth
-    const w = 210, h = Math.min(297, w * r)
-    doc.addImage(png, 'PNG', 0, 0, h < 297 ? w : 297 / r, h)
+    for (const [n, p] of pagine.entries()) {
+      const png = await toPng(p, { pixelRatio: 3, backgroundColor: '#ffffff' })
+      const r = p.offsetHeight / p.offsetWidth
+      const w = 210, h = Math.min(297, w * r)
+      if (n > 0) doc.addPage()
+      doc.addImage(png, 'PNG', 0, 0, h < 297 ? w : 297 / r, h)
+    }
     return new File([doc.output('blob')], nomeFile, { type: 'application/pdf' })
-  } finally { el.classList.remove('in-pdf'); ph.forEach(([i, t]) => { i.placeholder = t }) }
+  } finally { pagine.forEach((p) => p.classList.remove('in-pdf')); ph.forEach(([i, t]) => { i.placeholder = t }) }
 }
 
 export async function condividiPdf(pdf: File, titolo: string) {

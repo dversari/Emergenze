@@ -134,6 +134,18 @@ input, select, textarea {
 .foglio.in-pdf .campo, .foglio.in-pdf .box { background: transparent !important; }
 .foglio.in-pdf textarea::placeholder, .foglio.in-pdf input::placeholder { color: transparent; }
 
+/* Moduli di più pagine (cartella DEA): un .foglio per pagina A4 */
+.foglio.nascosta { opacity: 0.35; }
+.multipagina > .foglio { margin: 0 auto; }
+.multipagina > .foglio.in-pdf { width: 210mm; height: 297mm; min-height: 0 !important; overflow: hidden; padding: 7mm 9mm; }
+@media print {
+  html:has(.multipagina), html:has(.multipagina) body, html:has(.multipagina) #root { height: auto !important; max-height: none !important; overflow: visible !important; }
+  #modulo-stampa.multipagina { position: absolute; left: 0; top: 0; width: 210mm; padding: 0; display: block; }
+  #modulo-stampa.multipagina > .foglio { width: 210mm; height: 297mm; min-height: 0 !important; overflow: hidden; padding: 7mm 9mm; margin: 0; box-shadow: none; border: 0; break-after: page; box-sizing: border-box; }
+  #modulo-stampa.multipagina > .foglio:last-of-type { break-after: auto; }
+  #modulo-stampa.multipagina > .foglio.nascosta { display: none !important; }
+}
+
 /* Aree di testo a righe (si scrive anche a mano sul foglio stampato) */
 .foglio textarea.righe { border: 0 !important; line-height: 7mm; padding-top: 0; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(7mm - 1px), #000 calc(7mm - 1px), #000 7mm) !important; }
 .foglio.notifica p.flex { white-space: nowrap; }

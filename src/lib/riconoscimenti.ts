@@ -98,6 +98,7 @@ export const AZIENDALI: Record<string, Rif[]> = {
   'procedure/nbcr-svestizione': ['ebola-dpi'],
   'modulo/trasfusione': [{ titolo: 'Richiesta di sangue e emocomponenti', codice: 'SOC Immunoematologia Prato-Pistoia', data: '2019' }],
   'modulo/trasferimento': [{ titolo: 'Trasferimento di emergenza: Allegato 1', codice: 'PA.A118.01' }],
+  'modulo/cartella-dea': [{ titolo: 'Cartella DEA Prato cartacea (blocco applicativi)', codice: 'SOC Medicina d’Urgenza, Ospedale S. Stefano', data: '10/2022' }],
   'modulo/laboratorio': [{ titolo: 'Richiesta esami urgenti laboratorio (Strumento 5, blocco applicativi)', codice: 'PA.DAIO.08', data: '21/05/2024' }],
   'modulo/radiologia': [{ titolo: 'Richiesta prestazione radiologica cartacea (Strumento 7, blocco applicativi)', codice: 'ASL Toscana Centro', data: '01/2024' }],
   'modulo/trasporto-sanitario': [{ titolo: 'Attivazione del trasporto sanitario esterno (Centrale Operativa 118)', codice: '01126MOD04 rev. 1', data: '26/09/2008' }],
