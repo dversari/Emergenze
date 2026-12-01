@@ -85,7 +85,7 @@ export default function ModuloRadiologia() {
                 <span className="ml-[2mm] mr-[1mm]">sesso</span>{K('sx-f', 'F', 'mr-[2mm]')}{K('sx-m', 'M')}
                 <span className="ml-[3mm]">data di nascita</span> <C className="w-[28mm]" placeholder="gg/mm/aaaa" data-campo="nascita" />
               </p>
-              <p className="flex items-end gap-1">Com./Prov. di nascita <C className="flex-1" data-campo="luogoNascita" /> Cittadinanza <C className="w-[55mm]" /></p>
+              <p className="flex items-end gap-1">Com./Prov. di nascita <C className="flex-1" data-campo="luogoNascita" /> Cittadinanza <C className="w-[55mm]" data-campo="cittadinanza" /></p>
               <p className="flex items-end gap-1 whitespace-nowrap">Com./Prov. di residenza <C className="w-[32mm]" data-campo="comune" /> via <C className="flex-1 min-w-0" data-campo="indirizzo via" /> codice fiscale <C className="w-[42mm] uppercase" data-campo="cf" /></p>
             </div>
           </Sezione>

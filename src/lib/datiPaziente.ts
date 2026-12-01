@@ -7,14 +7,14 @@
  */
 export type Campo =
   | 'cognomeNome' | 'cognome' | 'nome' | 'sesso' | 'nascita' | 'luogoNascita' | 'cf' | 'tessera'
-  | 'indirizzo' | 'via' | 'civico' | 'comune' | 'prov' | 'asl' | 'telefono' | 'nosologico'
+  | 'indirizzo' | 'via' | 'civico' | 'comune' | 'prov' | 'cittadinanza' | 'asl' | 'telefono' | 'nosologico'
 
 export type DatiPaziente = Partial<Record<Campo, string>>
 
 export const ETICHETTE: Record<Campo, string> = {
   cognomeNome: 'Cognome e nome', cognome: 'Cognome', nome: 'Nome', sesso: 'Sesso', nascita: 'Data di nascita',
   luogoNascita: 'Luogo di nascita', cf: 'Codice fiscale', tessera: 'Tessera sanitaria', indirizzo: 'Indirizzo',
-  via: 'Via/piazza', civico: 'N. civico', comune: 'Comune', prov: 'Provincia', asl: 'ASL', telefono: 'Telefono', nosologico: 'Nosologico / n. accesso',
+  via: 'Via/piazza', civico: 'N. civico', comune: 'Comune', prov: 'Provincia', cittadinanza: 'Cittadinanza', asl: 'ASL', telefono: 'Telefono', nosologico: 'Nosologico / n. accesso',
 }
 
 /* ---------- codice fiscale ---------- */
@@ -77,6 +77,9 @@ const REGOLE: [Campo, RegExp][] = [
   ['cf', /\b(codice\s*fiscale|cod\.?\s*fisc\.?|c\.\s*f\.)/i],
   ['tessera', /\b(tessera(\s*sanitaria)?|tess\.?\s*san\.?|t\.?\s*s\.?\s*n\.?|n\.?\s*team)\b/i],
   ['indirizzo', /\b(indirizzo|residenza|domicilio(\s*sanitario)?|recapito)\b/i],
+  ['civico', /\b(n(umero)?\.?\s*civico|civico|n\.?\s*civ\.?)(?=\W|$)/i],
+  ['cittadinanza', /\bcittadinanza\b/i],
+  ['statoNascita' as Campo, /\b(stato|nazione|paese)\s*(di\s*)?nascita\b/i],
   ['comune', /\b(comune(\s*(di\s*)?(residenza|domicilio))?|citt[aà]|localit[aà])\b/i],
   ['prov', /\b(provincia|prov\.?)\b/i],
   ['sesso', /\bsesso\b/i],
@@ -118,7 +121,8 @@ export function estraiDati(testo: string): DatiPaziente {
     et.forEach((e, j) => {
       const fine = j + 1 < et.length ? et[j + 1].da : riga.length
       let v = riga.slice(e.a, fine)
-      if (!pulisci(v) && j === et.length - 1 && righe[i + 1] && !etichetteNellaRiga(righe[i + 1]).length) v = righe[i + 1]
+      // Etichetta sola in fondo alla riga: il valore è la riga sotto, fino alla prima etichetta che contiene.
+      if (!pulisci(v) && j === et.length - 1 && righe[i + 1]) { const sotto = etichetteNellaRiga(righe[i + 1]); v = sotto.length ? righe[i + 1].slice(0, sotto[0].da) : righe[i + 1] }
       metti(e.campo, v)
     })
   })
@@ -151,7 +155,16 @@ export function estraiDati(testo: string): DatiPaziente {
     } else if (!d.via) d.via = d.indirizzo
   }
   if (d.comune) { const p = d.comune.match(/\(([A-Z]{2})\)/i); if (p && !d.prov) d.prov = p[1].toUpperCase(); d.comune = d.comune.replace(/\(.*?\)|\b\d{5}\b/g, '').trim() }
-  if (d.luogoNascita) d.luogoNascita = d.luogoNascita.replace(DATA, '').replace(/\bil\b\s*$/i, '').trim()
+  // FirstAid: dopo il luogo di nascita segue lo Stato («EMPOLI Italia»), poi la cittadinanza.
+  const senzaItalia = (v: string) => v.replace(/[\s,(-]*\bitalia\b\)?\s*$/i, '').trim()
+  if (d.luogoNascita) d.luogoNascita = senzaItalia(d.luogoNascita.replace(DATA, '').replace(/\bil\b\s*$/i, '').trim())
+  if (d.comune) d.comune = senzaItalia(d.comune)
+  delete (d as Record<string, string>).statoNascita
+  if (d.cittadinanza) d.cittadinanza = d.cittadinanza.replace(/\s+/g, ' ').trim()
+  // Indirizzo senza numero ma civico in un campo a parte: si ricompone per i moduli con un solo campo.
+  for (const k of ['via', 'indirizzo'] as const) if (d[k]) d[k] = d[k]!.replace(/[\s,]*\b(n(umero)?\.?\s*)?civico\b.*$/i, '').trim()
+  if (d.civico) d.civico = d.civico.replace(/^n\.?\s*/i, '').trim()
+  if (d.civico && d.indirizzo && !/\d/.test(d.indirizzo)) d.indirizzo = `${d.indirizzo} ${d.civico}`
 
   if (!d.cognomeNome && d.cognome && d.nome) d.cognomeNome = `${d.cognome} ${d.nome}`
   for (const k of Object.keys(d) as Campo[]) if (!d[k]) delete d[k]

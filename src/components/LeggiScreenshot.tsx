@@ -7,7 +7,7 @@ import { ETICHETTE, estraiDati, riempiModulo, type Campo, type DatiPaziente } fr
  * dall'app stessa: l'immagine non lascia il dispositivo. Si controllano i dati letti e si inseriscono nei campi
  * con data-campo. Immagine e testo restano solo in memoria e si cancellano chiudendo il pannello.
  */
-const ORDINE: Campo[] = ['cognomeNome', 'cognome', 'nome', 'sesso', 'nascita', 'luogoNascita', 'cf', 'tessera', 'via', 'civico', 'comune', 'prov', 'asl', 'telefono', 'nosologico']
+const ORDINE: Campo[] = ['cognomeNome', 'cognome', 'nome', 'sesso', 'nascita', 'luogoNascita', 'cf', 'tessera', 'via', 'civico', 'comune', 'prov', 'cittadinanza', 'asl', 'telefono', 'nosologico']
 
 /** Ingrandisce e porta in scala di grigi: il testo piccolo dello schermo si legge molto meglio. */
 async function prepara(file: Blob): Promise<HTMLCanvasElement> {
