@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import LeggiScreenshot from '../components/LeggiScreenshot'
 
 /*
  * Modulo aziendale «Richiesta di sangue e emocomponenti» (SOC Immunoematologia e Medicina Trasfusionale
@@ -115,6 +116,7 @@ export default function ModuloTrasfusione() {
         <button onClick={stampa} disabled={preparo} className="rounded-full bg-verde text-white px-5 py-2 text-sm font-extrabold disabled:opacity-60">{preparo ? 'Preparo…' : '🖨︎ Stampa'}</button>
       </div>
       <p className="no-print text-[12px] text-tenue leading-snug">Compila i campi (anche incollando da FirstAid) e premi Stampa. Centro di costo e struttura sono già impostati. I dati del paziente non vengono salvati: restano solo finché la pagina è aperta. Nome e telefono del medico vengono ricordati su questo dispositivo.</p>
+      <LeggiScreenshot key={chiave} onDati={(d) => { if (d.sesso) setSesso(d.sesso) }} />
 
       <div className="overflow-x-auto -mx-3.5 px-3.5 lg:mx-0 lg:px-0">
         <div id="modulo-stampa" key={chiave} className="foglio">
@@ -137,11 +139,11 @@ export default function ModuloTrasfusione() {
           <table className="riquadro mt-[3mm]">
             <tbody>
               <tr>
-                <td className="w-[68%]">Cognome <C className="w-[75%]" /></td>
-                <td>Data di nascita <C className="w-[24mm]" placeholder="gg/mm/aaaa" /></td>
+                <td className="w-[68%]">Cognome <C className="w-[75%]" data-campo="cognome" /></td>
+                <td>Data di nascita <C className="w-[24mm]" placeholder="gg/mm/aaaa" data-campo="nascita" /></td>
               </tr>
               <tr>
-                <td>Nome <C className="w-[80%]" /></td>
+                <td>Nome <C className="w-[80%]" data-campo="nome" /></td>
                 <td>
                   <div className="flex items-center gap-3">
                     <span>Sesso</span><Scelta nome="Sesso" valori={['M', 'F']} valore={sesso} set={setSesso} />

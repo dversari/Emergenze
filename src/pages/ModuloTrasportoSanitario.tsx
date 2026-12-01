@@ -66,10 +66,10 @@ export default function ModuloTrasportoSanitario() {
 
           <div className="mt-[5mm] flex flex-col gap-[2.5mm]">
             <p className="flex items-end gap-1">L’UNITÀ OPERATIVA <C className="flex-1" defaultValue="Pronto Soccorso – DEA, PO S. Stefano – Prato" /> CERTIFICA CHE:</p>
-            <p className="flex items-end gap-1">Il paziente <C className="flex-1" /> nato a <C className="w-[40mm]" /> il <C className="w-[24mm]" placeholder="gg/mm/aaaa" /></p>
-            <p className="flex items-end gap-1">Domicilio sanitario a <C className="w-[45mm]" /> via/piazza <C className="flex-1" /> n <C className="w-[12mm]" /></p>
-            <p className="flex items-end gap-1">Tessera sanitaria n <C className="w-[45mm]" /> oppure Codice Fiscale <C className="flex-1 uppercase" /></p>
-            <p className="flex items-end gap-1">Appartenente alla ASL <C className="flex-1" /> ricoverato presso questa Unità Operativa, viene:</p>
+            <p className="flex items-end gap-1">Il paziente <C className="flex-1" data-campo="cognomeNome" /> nato a <C className="w-[40mm]" data-campo="luogoNascita" /> il <C className="w-[24mm]" placeholder="gg/mm/aaaa" data-campo="nascita" /></p>
+            <p className="flex items-end gap-1">Domicilio sanitario a <C className="w-[45mm]" data-campo="comune" /> via/piazza <C className="flex-1" data-campo="via indirizzo" /> n <C className="w-[12mm]" data-campo="civico" /></p>
+            <p className="flex items-end gap-1">Tessera sanitaria n <C className="w-[45mm]" data-campo="tessera" /> oppure Codice Fiscale <C className="flex-1 uppercase" data-campo="cf" /></p>
+            <p className="flex items-end gap-1">Appartenente alla ASL <C className="flex-1" data-campo="asl" /> ricoverato presso questa Unità Operativa, viene:</p>
           </div>
 
           <div className="mt-[3mm] flex">

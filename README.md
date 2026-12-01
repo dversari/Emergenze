@@ -29,6 +29,14 @@ Pulsante «⇄ Cambio» nella barra della sigla (`src/components/Cambi.tsx`, log
 - Funzione `supabase/functions/emergenze-cambi` (verify_jwt disattivato); `emergenze-rubrica` restituisce il registro per mese (`registro`). I cambi inseriti a mano in `emergenze_turni.dati.cambi` restano e vengono applicati prima di quelli dell'app; nel calendario quelli dell'app hanno il segno ⇄.
 - I cambi che riguardano VR passano da soli (trigger `emergenze_cambi_verso_turni`, SQL in `supabase/sql/emergenze_cambi.sql`) nella tabella `turni` del Cruscotto e da lì nel calendario iCloud «Lavoro» (sincronizzazione avviata subito); annullandoli, le righe tornano com'erano.
 
+## Dati del paziente da screenshot (moduli)
+
+In ogni modulo il pannello «Dati da screenshot» (`src/components/LeggiScreenshot.tsx`, incluso in `BarraModulo`): si incolla con Ctrl/Cmd+V (ovunque nella pagina, se negli appunti c'è un'immagine), si trascina o si sceglie l'immagine.
+
+- **OCR sul dispositivo** con Tesseract (`tesseract.js`, lingua italiana): i file stanno in `public/ocr/`, copiati da `node_modules` da `scripts/copia-ocr.mjs` prima di `dev`/`build` (non nel repository). Non sono nella precache del service worker: si scaricano al primo uso (~6 MB) e poi restano in cache. Nessuna richiesta a server esterni, niente salvataggio; chiudendo il pannello o con «Svuota» immagine e testo spariscono.
+- **Estrazione** in `src/lib/datiPaziente.ts` (`estraiDati`): etichetta → valore sulla stessa riga o sulla riga sotto; codice fiscale riconosciuto anche senza etichetta (correzione degli errori OCR per posizione, carattere di controllo), da cui sesso e data di nascita; tessera sanitaria `80380…`; indirizzo diviso in via, civico, comune, provincia.
+- **Nei moduli** i campi da riempire hanno `data-campo="<chiave>"` (anche più chiavi in ordine di preferenza, es. `"via indirizzo"`); le scelte controllate da React (sesso) passano da `onDati`.
+
 ## Riconoscimenti delle card
 
 `src/lib/riconoscimenti.ts`, componente `src/components/Riconoscimenti.tsx`. Chiave della card: `<pagina>/<id>` (es. `linee-guida/colica-renale`, `percorsi/ebola`, `dimissione/scabbia`, `modulo/trasfusione`).

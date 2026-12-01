@@ -93,8 +93,8 @@ export default function ModuloEparina() {
           <table className="riquadro mt-[3mm]">
             <tbody>
               <tr>
-                <td className="w-[50%]">Cognome e nome <C className="w-full" /></td>
-                <td>Nato/a il <C className="w-[24mm]" placeholder="gg/mm/aaaa" /></td>
+                <td className="w-[50%]">Cognome e nome <C className="w-full" data-campo="cognomeNome" /></td>
+                <td>Nato/a il <C className="w-[24mm]" placeholder="gg/mm/aaaa" data-campo="nascita" /></td>
                 <td>Letto <C className="w-[14mm]" /></td>
               </tr>
               <tr>

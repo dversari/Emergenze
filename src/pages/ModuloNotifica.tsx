@@ -69,6 +69,7 @@ export default function ModuloNotifica() {
   return (
     <div className="flex flex-col gap-3 lg:max-w-4xl lg:mx-auto">
       <BarraModulo nomeFile="notifica-malattia-infettiva.pdf" titolo="Notifica malattia infettiva" onSvuota={() => { setSpunte({}); setChiave((k) => k + 1) }}
+        onDati={(d) => { if (d.sesso) setSpunte((s) => ({ ...s, 'sx-f': d.sesso === 'F', 'sx-m': d.sesso === 'M' })) }}
         extra={<a href={`mailto:${DEST.join(',')}?subject=${encodeURIComponent('Notifica malattia infettiva' + (scelte.length ? ' – ' + scelte.map((s) => s[0]).join(', ') : ''))}`} className="rounded-full border border-verde px-4 py-2 text-sm font-bold text-verde">✉ Mail</a>}
         nota={<>Compila e premi «PDF / Stampa»: dal menu di condivisione scegli <b>Mail</b> e invia a {DEST.join(' e ')} (il pulsante «✉ Mail» apre una mail già indirizzata, a cui allegare il PDF). {entro12 && <b className="text-bordeaux">Malattia da segnalare entro 12 h: per meningococco, morbillo, febbri emorragiche, rabbia, botulismo telefonare anche all’Igiene pubblica reperibile.</b>}</>} />
 
@@ -87,13 +88,13 @@ export default function ModuloNotifica() {
           <div className="grid grid-cols-2 gap-x-[5mm] mt-[2mm]">
             <div className="flex flex-col gap-[1.2mm]">
               <p className="font-bold">DATI ANAGRAFICI DEL PAZIENTE</p>
-              <p className="flex items-end gap-1">Cognome/Nome <C className="flex-1" /></p>
-              <p className="flex items-end gap-2">Sesso <K id="sx-f" gruppo={['sx-f', 'sx-m']}>F</K><K id="sx-m" gruppo={['sx-f', 'sx-m']}>M</K> Data di nascita <C className="flex-1" placeholder="gg/mm/aaaa" /></p>
-              <p className="flex items-end gap-1">Comune di nascita <C className="flex-1" /></p>
-              <p className="flex items-end gap-1">Domicilio: via <C className="flex-1" /></p>
-              <p className="flex items-end gap-1">Comune <C className="flex-1" /> Prov. <C className="w-[10mm]" /></p>
+              <p className="flex items-end gap-1">Cognome/Nome <C className="flex-1" data-campo="cognomeNome" /></p>
+              <p className="flex items-end gap-2">Sesso <K id="sx-f" gruppo={['sx-f', 'sx-m']}>F</K><K id="sx-m" gruppo={['sx-f', 'sx-m']}>M</K> Data di nascita <C className="flex-1" placeholder="gg/mm/aaaa" data-campo="nascita" /></p>
+              <p className="flex items-end gap-1">Comune di nascita <C className="flex-1" data-campo="luogoNascita" /></p>
+              <p className="flex items-end gap-1">Domicilio: via <C className="flex-1" data-campo="indirizzo via" /></p>
+              <p className="flex items-end gap-1">Comune <C className="flex-1" data-campo="comune" /> Prov. <C className="w-[10mm]" data-campo="prov" /></p>
               <p className="flex items-end gap-1">Residenza (se diversa) <C className="flex-1" /></p>
-              <p className="flex items-end gap-1">Telefono <C className="flex-1" /></p>
+              <p className="flex items-end gap-1">Telefono <C className="flex-1" data-campo="telefono" /></p>
               <p className="flex items-end gap-1">E-mail <C className="flex-1" /></p>
               <p className="flex items-end gap-1">Professione <C className="flex-1" /></p>
 

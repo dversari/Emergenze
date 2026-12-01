@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import LeggiScreenshot from '../components/LeggiScreenshot'
 
 /*
  * «Modulo per trasferimento di Emergenza» (Allegato 1 alla PA.A118.01, Dipartimento Emergenza ed Area Critica,
@@ -122,6 +123,7 @@ export default function ModuloTrasferimento() {
         <button onClick={stampa} disabled={preparo} className="rounded-full bg-verde text-white px-5 py-2 text-sm font-extrabold disabled:opacity-60">{preparo ? 'Preparo…' : '🖨︎ Stampa'}</button>
       </div>
       <p className="no-print text-[12px] text-tenue leading-snug">Compila i campi (anche incollando da FirstAid) e premi Stampa. Il totale GCS si calcola da solo. I dati del paziente non vengono salvati; nome e telefono del medico sono quelli del modulo trasfusione.</p>
+      <LeggiScreenshot key={chiave} />
 
       <div className="overflow-x-auto -mx-3.5 px-3.5 lg:mx-0 lg:px-0">
         <div id="modulo-stampa" key={chiave} className="foglio trasf">
@@ -139,8 +141,8 @@ export default function ModuloTrasferimento() {
             <tbody>
               <tr>
                 <td colSpan={2}>
-                  <p className="flex items-end gap-1"><b>Paziente</b> Cognome/Nome <C className="flex-1" /> nato a <C className="w-[45mm]" /></p>
-                  <p className="flex items-end gap-1 mt-[1.5mm]">il <C className="w-[24mm]" placeholder="gg/mm/aaaa" /> residenza <C className="flex-1" /></p>
+                  <p className="flex items-end gap-1"><b>Paziente</b> Cognome/Nome <C className="flex-1" data-campo="cognomeNome" /> nato a <C className="w-[45mm]" data-campo="luogoNascita" /></p>
+                  <p className="flex items-end gap-1 mt-[1.5mm]">il <C className="w-[24mm]" placeholder="gg/mm/aaaa" data-campo="nascita" /> residenza <C className="flex-1" data-campo="indirizzo" /></p>
                 </td>
               </tr>
               <tr>

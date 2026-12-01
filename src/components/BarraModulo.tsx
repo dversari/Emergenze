@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IOS, condividiPdf, creaPdfModulo } from '../lib/stampaModulo'
+import type { DatiPaziente } from '../lib/datiPaziente'
+import LeggiScreenshot from './LeggiScreenshot'
 
 /** Barra comune dei moduli: Svuota, Stampa/PDF (su iPhone crea il PDF e apre la condivisione: Stampa, Mail, File). */
-export default function BarraModulo({ nomeFile, titolo, onSvuota, extra, nota }: { nomeFile: string; titolo: string; onSvuota: () => void; extra?: React.ReactNode; nota?: React.ReactNode }) {
+export default function BarraModulo({ nomeFile, titolo, onSvuota, extra, nota, onDati }: { nomeFile: string; titolo: string; onSvuota: () => void; extra?: React.ReactNode; nota?: React.ReactNode; onDati?: (d: DatiPaziente) => void }) {
   const [pdf, setPdf] = useState<File | null>(null)
+  const [giro, setGiro] = useState(0)
   const [preparo, setPreparo] = useState(false)
   const stampa = async () => {
     if (!IOS) { window.print(); return }
@@ -33,11 +36,12 @@ export default function BarraModulo({ nomeFile, titolo, onSvuota, extra, nota }:
         <Link to="/moduli" className="text-sm text-tenue">‹ Moduli</Link>
         <span className="flex-1" />
         {extra}
-        <button onClick={() => { if (confirm('Cancellare i dati del paziente dal modulo?')) onSvuota() }} className="rounded-full border border-linea-forte px-4 py-2 text-sm font-bold text-tenue">Svuota</button>
+        <button onClick={() => { if (confirm('Cancellare i dati del paziente dal modulo?')) { onSvuota(); setGiro((g) => g + 1) } }} className="rounded-full border border-linea-forte px-4 py-2 text-sm font-bold text-tenue">Svuota</button>
         {!IOS && <button onClick={pdfCondividi} disabled={preparo} className="rounded-full border border-verde px-4 py-2 text-sm font-bold text-verde disabled:opacity-60">PDF</button>}
         <button onClick={stampa} disabled={preparo} className="rounded-full bg-verde text-white px-5 py-2 text-sm font-extrabold disabled:opacity-60">{preparo ? 'Preparo…' : IOS ? '🖨︎ PDF / Stampa' : '🖨︎ Stampa'}</button>
       </div>
       {nota && <p className="no-print text-[12px] text-tenue leading-snug">{nota}</p>}
+      <LeggiScreenshot key={giro} onDati={onDati} />
     </>
   )
 }

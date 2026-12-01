@@ -37,7 +37,10 @@ export default defineConfig({
       },
       // Tutto in cache: l'app funziona anche senza rete (sotterranei, zone senza campo).
       // I PDF in docs/ vanno aperti dal server, non sostituiti dall'app (navigateFallback).
-      workbox: { navigateFallbackDenylist: [/\/docs\//, /\.pdf$/i], skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true, globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg}'], maximumFileSizeToCacheInBytes: 5 * 1024 * 1024 },
+      workbox: { navigateFallbackDenylist: [/\/docs\//, /\.pdf$/i], skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true, globPatterns: ['**/*.{js,mjs,css,html,ico,png,svg}'], maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        // OCR degli screenshot (~6 MB): non si scarica all'installazione, ma la prima volta che si usa, poi resta in cache.
+        globIgnores: ['ocr/**'],
+        runtimeCaching: [{ urlPattern: /\/ocr\//, handler: 'CacheFirst', options: { cacheName: 'ocr', expiration: { maxEntries: 10 } } }] },
     }),
   ],
   server: { host: '127.0.0.1' },

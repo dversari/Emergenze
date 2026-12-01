@@ -50,7 +50,7 @@ export default function Moduli() {
   return (
     <div className="space-y-4">
       <h1 className="font-display text-2xl font-extrabold">Moduli</h1>
-      <p className="text-sm text-tenue">Si compilano qui (anche incollando da FirstAid) e si stampano. I dati del paziente non vengono salvati.</p>
+      <p className="text-sm text-tenue">Si compilano qui e si stampano. L’anagrafica si può prendere da uno screenshot di FirstAid (Ctrl+V nel modulo): la lettura avviene sul dispositivo. I dati del paziente non vengono salvati.</p>
       <div className="grid gap-3 lg:grid-cols-2">
         {MODULI.map((m) => (
           <div key={m.to} className="rounded-2xl border border-linea bg-white p-4 shadow-[var(--shadow-card)]">

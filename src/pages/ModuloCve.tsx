@@ -103,7 +103,7 @@ export default function ModuloCve() {
           </div>
 
           <div className="grid grid-cols-[1fr_auto_auto] gap-[3mm] items-end mt-[3mm]">
-            <p>Paziente <input className="campo w-[80mm]" /></p>
+            <p>Paziente <input className="campo w-[80mm]" data-campo="cognomeNome" /></p>
             <p>Peso <input value={peso} onChange={(e) => setPeso(e.target.value)} inputMode="decimal" className="campo w-[12mm] text-center font-bold" /> kg</p>
             <p>Data <input className="campo w-[22mm]" defaultValue={oggi()} /></p>
           </div>

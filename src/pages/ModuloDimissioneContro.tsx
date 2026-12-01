@@ -32,12 +32,12 @@ export default function ModuloDimissioneContro() {
           <table className="riquadro mt-[2mm]">
             <tbody>
               <tr><td colSpan={2} className="font-bold text-center">DATI CARTELLA CLINICA</td></tr>
-              <tr><td className="w-[40mm]">Paziente</td><td><C className="w-full" /></td></tr>
-              <tr><td>Nata/o il</td><td><C className="w-[40mm]" placeholder="gg/mm/aaaa" /></td></tr>
-              <tr><td>Sesso</td><td><C className="w-[20mm]" /></td></tr>
+              <tr><td className="w-[40mm]">Paziente</td><td><C className="w-full" data-campo="cognomeNome" /></td></tr>
+              <tr><td>Nata/o il</td><td><C className="w-[40mm]" placeholder="gg/mm/aaaa" data-campo="nascita" /></td></tr>
+              <tr><td>Sesso</td><td><C className="w-[20mm]" data-campo="sesso" /></td></tr>
               <tr><td>Data ingresso</td><td><C className="w-[40mm]" defaultValue={oggi()} /></td></tr>
               <tr><td>Data dimissione</td><td><C className="w-[40mm]" defaultValue={oggi()} /></td></tr>
-              <tr><td>Nosologico</td><td><C className="w-full" /></td></tr>
+              <tr><td>Nosologico</td><td><C className="w-full" data-campo="nosologico" /></td></tr>
             </tbody>
           </table>
           <p className="text-center font-bold text-[12pt] mt-[8mm]">DIMISSIONE CONTRO PARERE MEDICO</p>
