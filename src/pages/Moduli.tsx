@@ -16,6 +16,11 @@ const MODULI: Modulo[] = [
     descr: 'Allegato 1 alla PA.A118.01: sintesi clinica, GCS e classe di Ehrenwerth per il trasporto. Compilabile e stampabile.',
   },
   {
+    to: '/modulo-trasporto-sanitario',
+    titolo: 'Attivazione del trasporto sanitario esterno (118)',
+    descr: 'Mod. 01126MOD04 rev. 1: trasferimento (anche andata e ritorno), invio di materiale biologico o dimissione in ambulanza decisa dal medico; mezzo, urgenza e presìdi necessari. Compilabile e stampabile.',
+  },
+  {
     to: '/modulo-eparina',
     titolo: 'Schema terapia con eparina sodica ev',
     descr: 'Modulo DEA/OBI 2011 rivisto: dal peso calcola bolo (UI e mL della fiala) e velocità in mL/h; tabella di aggiustamento per aPTT, registro delle variazioni, HIT e protamina. Stampabile.',
