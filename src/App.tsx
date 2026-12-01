@@ -26,6 +26,7 @@ import Moduli from './pages/Moduli'
 import ModuloTrasfusione from './pages/ModuloTrasfusione'
 import ModuloTrasferimento from './pages/ModuloTrasferimento'
 import ModuloTrasportoSanitario from './pages/ModuloTrasportoSanitario'
+import ModuloRadiologia from './pages/ModuloRadiologia'
 import ModuloEparina from './pages/ModuloEparina'
 import ModuloCve from './pages/ModuloCve'
 import PaginaTesti from './components/PaginaTesti'
@@ -167,6 +168,7 @@ export default function App() {
           <Route path="modulo-trasfusione" element={<ModuloTrasfusione />} />
           <Route path="modulo-trasferimento" element={<ModuloTrasferimento />} />
           <Route path="modulo-trasporto-sanitario" element={<ModuloTrasportoSanitario />} />
+          <Route path="modulo-radiologia" element={<ModuloRadiologia />} />
           <Route path="modulo-eparina" element={<ModuloEparina />} />
           <Route path="modulo-cve" element={<ModuloCve />} />
           <Route path="linee-guida" element={<ElencoLineeGuida />} />

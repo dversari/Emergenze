@@ -134,5 +134,7 @@ input, select, textarea {
 .foglio.in-pdf .campo, .foglio.in-pdf .box { background: transparent !important; }
 .foglio.in-pdf textarea::placeholder, .foglio.in-pdf input::placeholder { color: transparent; }
 
+/* Aree di testo a righe (si scrive anche a mano sul foglio stampato) */
+.foglio textarea.righe { border: 0 !important; line-height: 7mm; padding-top: 0; background: repeating-linear-gradient(to bottom, transparent 0, transparent calc(7mm - 1px), #000 calc(7mm - 1px), #000 7mm) !important; }
 .foglio.notifica p.flex { white-space: nowrap; }
 .foglio.notifica p.flex .campo { min-width: 8mm; }

@@ -21,6 +21,11 @@ const MODULI: Modulo[] = [
     descr: 'Mod. 01126MOD04 rev. 1: trasferimento (anche andata e ritorno), invio di materiale biologico o dimissione in ambulanza decisa dal medico; mezzo, urgenza e presìdi necessari. Compilabile e stampabile.',
   },
   {
+    to: '/modulo-radiologia',
+    titolo: 'Richiesta prestazione radiologica (cartacea)',
+    descr: 'Strumento 7 ASL Toscana Centro, da usare se gli applicativi aziendali sono bloccati: metodica, esami, inquadramento clinico, MDC/gravidanza/PM, priorità e trasporto. Compilabile e stampabile.',
+  },
+  {
     to: '/modulo-eparina',
     titolo: 'Schema terapia con eparina sodica ev',
     descr: 'Modulo DEA/OBI 2011 rivisto: dal peso calcola bolo (UI e mL della fiala) e velocità in mL/h; tabella di aggiustamento per aPTT, registro delle variazioni, HIT e protamina. Stampabile.',
