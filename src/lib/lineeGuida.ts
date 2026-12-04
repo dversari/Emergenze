@@ -2035,7 +2035,7 @@ export const LINEE_GUIDA: LineaGuida[] = [
     area: 'Tossicologia',
     fonte: { etichetta: 'ACEP Clinical Policy, Ann Emerg Med 2017', url: 'https://doi.org/10.1016/j.annemergmed.2016.11.003' },
     controllata: '2026-11-11',
-    vediAnche: [{ etichetta: 'Rubrica: Tossicologia', to: '/rubrica' }],
+    vediAnche: [{ etichetta: 'Rubrica: Tossicologia', to: '/rubrica' }, { etichetta: 'Rubrica: iperbarista Careggi', to: '/rubrica?cerca=iperbarista' }],
     inBreve: [
       'Sospettarla con cefalea, nausea, vertigini, sincope in più persone della stessa casa, braciere, stufa, caldaia, incendio.',
       'La SpO₂ del saturimetro è falsamente normale: misurare la carbossiemoglobina (COHb) su EGA.',

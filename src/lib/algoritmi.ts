@@ -525,7 +525,7 @@ export const ALGORITMI: Record<string, { titolo: string; nota?: string; nodi: No
       { tipo: 'decisione', titolo: 'Criteri per l’iperbarica?', righe: ['Perdita di coscienza, deficit neurologici, COHb > 25% (> 15% in gravidanza), ischemia miocardica, acidosi grave.'] },
       {
         tipo: 'rami', rami: [
-          { etichetta: 'Sì', tono: 'no', nodi: [{ tipo: 'allarme', titolo: 'Tossicologia e centro iperbarico', righe: ['Incendio con coma/lattato alto: idrossocobalamina (Cyanokit) 5 g in 15 min.'], vai: [{ etichetta: 'Rubrica: Tossicologia', to: '/rubrica' }] }] },
+          { etichetta: 'Sì', tono: 'no', nodi: [{ tipo: 'allarme', titolo: 'Tossicologia e centro iperbarico', righe: ['Incendio con coma/lattato alto: idrossocobalamina (Cyanokit) 5 g in 15 min.'], vai: [{ etichetta: 'Rubrica: Tossicologia', to: '/rubrica' }, { etichetta: 'Rubrica: iperbarista Careggi', to: '/rubrica?cerca=iperbarista' }] }] },
           { etichetta: 'No', tono: 'si', nodi: [{ tipo: 'esito', titolo: 'Ossigeno fino a COHb < 3% e asintomatico', righe: ['Avvisare dei sintomi neurologici tardivi; verificare la sorgente prima del rientro a casa.'] }] },
         ],
       },
