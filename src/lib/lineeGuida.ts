@@ -40,6 +40,7 @@ import { LG_ADDOME_TORACE_NEURO } from './pdta/addome-torace-neuro'
 import { LG_OST_INF_EMA } from './pdta/ostetricia-infettive-ematologia'
 import { LG_GASTRO } from './pdta/gastro'
 import { LG_VISTA } from './pdta/vista'
+import { LG_COMA } from './pdta/coma'
 
 export const LINEE_GUIDA: LineaGuida[] = [
   {
@@ -3022,6 +3023,7 @@ export const LINEE_GUIDA: LineaGuida[] = [
   ...LG_OST_INF_EMA,
   ...LG_GASTRO,
   ...LG_VISTA,
+  ...LG_COMA,
 ]
 
 /** Centro antiveleni di Firenze (Careggi), attivo 24 h. */

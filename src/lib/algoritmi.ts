@@ -19,6 +19,7 @@ import { ALG_ADDOME_TORACE_NEURO } from './pdta/addome-torace-neuro'
 import { ALG_OST_INF_EMA } from './pdta/ostetricia-infettive-ematologia'
 import { ALG_GASTRO } from './pdta/gastro'
 import { ALG_VISTA } from './pdta/vista'
+import { ALG_COMA } from './pdta/coma'
 
 export const ALGORITMI: Record<string, { titolo: string; nota?: string; nodi: Nodo[] }> = {
   'microangiopatie-cid': {
@@ -2880,4 +2881,5 @@ export const ALGORITMI: Record<string, { titolo: string; nota?: string; nodi: No
   ...ALG_OST_INF_EMA,
   ...ALG_GASTRO,
   ...ALG_VISTA,
+  ...ALG_COMA,
 }

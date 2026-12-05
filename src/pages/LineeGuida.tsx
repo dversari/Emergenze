@@ -22,7 +22,7 @@ const data = (iso: string) =>
   new Date(iso + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })
 
 /** PDTA tempo-dipendenti mostrati in cima all'elenco. */
-const EVIDENZA = ['post-rosc', 'stemi', 'ictus', 'sepsi', 'anafilassi', 'trauma-maggiore', 'stato-di-male', 'emorragia-cerebrale', 'dissezione-aortica', 'embolia-polmonare', 'tachicardia', 'bradicardia', 'anticoagulato-sanguinamento', 'emorragia-digestiva', 'iperkaliemia', 'chetoacidosi']
+const EVIDENZA = ['post-rosc', 'stemi', 'ictus', 'sepsi', 'anafilassi', 'trauma-maggiore', 'stato-di-male', 'coma', 'emorragia-cerebrale', 'dissezione-aortica', 'embolia-polmonare', 'tachicardia', 'bradicardia', 'anticoagulato-sanguinamento', 'emorragia-digestiva', 'iperkaliemia', 'chetoacidosi']
 
 /** Contenuto su cui si calcola l'impronta della revisione: riassunto + algoritmo. */
 export const contenutoLG = (l: LineaGuida) => ({ l, alg: ALGORITMI[l.id] ?? null })
