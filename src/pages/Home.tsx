@@ -303,7 +303,17 @@ export default function Home() {
         </div>
       </div>
 
-      <p className="lg:col-span-2 text-center text-[12px] lg:text-[14px] italic text-tenue -mt-1 lg:mt-2">Prato, il DEA dove tutto può succedere.</p>
+      <p className="lg:col-span-2 text-center text-[12px] lg:text-[14px] italic text-tenue -mt-1 lg:mt-2">
+        Prato, il DEA dove tutto può succedere.
+        {/* uovo di Pasqua: il gioco Codice Siringa (pagina statica in public/gioco) */}
+        <a href="gioco/codice-siringa.html" aria-label="Codice Siringa" title="?" className="inline-block align-middle ml-1 p-1.5 -my-1.5 opacity-30 hover:opacity-70 active:opacity-100">
+          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" aria-hidden>
+            <g transform="rotate(45 12 12)" fill="none" strokeLinecap="round" strokeWidth={1.8} className="stroke-verde-scuro">
+              <rect x="9" y="5" width="6" height="11" rx="1" /><path d="M12 16 v6 M10 2 h4 M12 2 v3 M9 9 h2 M9 12 h2" />
+            </g>
+          </svg>
+        </a>
+      </p>
 
       {avvisi && (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-end justify-center" onClick={() => setAvvisi(false)}>

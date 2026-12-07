@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#101523"><meta name="robots" content="noindex, nofollow"><title>Codice Siringa</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101523;color:#f0f3ff;font:16px ui-monospace,Menlo,monospace}main{width:min(100%,560px);margin:auto;height:100dvh;padding:max(12px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}header,.hud,.controls{display:flex;justify-content:space-between;align-items:center;gap:8px}#esci{display:grid;place-items:center;min-width:44px;min-height:44px;background:#293652;color:#fff;border:1px solid #566786;text-decoration:none;font-weight:bold}header>b{flex:1;color:#75fcce;font-size:clamp(18px,5vw,26px);letter-spacing:-.05em}.hud{background:#1b2337;padding:8px;font-size:14px}.hud span:last-child{text-align:right}small{color:#aab8d6}.arena{position:relative;flex:1;min-height:0;border:1px solid #435170;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;object-fit:contain;image-rendering:pixelated}.panel{position:absolute;inset:0;display:grid;place-items:center;background:#101523bc;padding:14px}.panel[hidden]{display:none}.card{width:min(100%,360px);background:#19243a;border:2px solid #75fcce;box-shadow:6px 6px #080d18;padding:18px}.card h1{font-size:clamp(25px,7vw,39px);line-height:1;margin:8px 0;color:#75fcce}.card p{line-height:1.35}.card small{display:block;line-height:1.35}button{background:#293652;color:#fff;border:1px solid #566786;font:inherit;font-weight:bold;padding:10px;min-height:44px;touch-action:manipulation;cursor:pointer}button:disabled{opacity:.55}#start{background:#75fcce;color:#101523;width:100%;margin-top:14px}.controls button{flex:1;font-size:14px}.controls button:not(:disabled){border-color:#75fcce}#notice{font-size:13px;color:#c1cde3;min-height:2.5em;margin:0}
+.red-mode header>b,.red-mode #notice{color:#ff9e9a}.red-mode .hud{background:#56212b}.red-mode .arena{border-color:#ff8c90}
+#hearts{font-size:20px;letter-spacing:2px;color:#ff6b7a;white-space:nowrap}#hearts.low{animation:blink .6s steps(2) infinite}.hud.hurt{background:#7a1f2c;transition:none}.hud{transition:background .4s}@keyframes blink{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#hearts.low{animation:none}}
+.yellow-mode header>b,.yellow-mode #notice{color:#ffe28d}.yellow-mode .hud{background:#473922}.yellow-mode .arena{border-color:#ffe28d}
+html{overscroll-behavior-x:none}
+main{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+.bomb-rack{display:flex;justify-content:flex-end;gap:6px}
+.bomb-rack button{padding:7px clamp(6px,2vw,12px);font-size:clamp(11px,3.3vw,14px);border-color:var(--bomb-color);white-space:nowrap}
+.bomb-rack button span{color:var(--bomb-color)}
+#reward{pointer-events:none}
+.reward-card{border-color:#ffce86;text-align:center}
+.reward-card strong{display:block;color:#ffce86;font-size:clamp(20px,5vw,25px);margin:7px 0}
+.reward-card p{margin:8px 0}
+</style>
+<main id="game"><header><a id="esci" href="../" aria-label="Torna a DEA-LIRIO">←</a><b>✚ CODICE SIRINGA</b><button id="pause" aria-label="Pausa">Ⅱ</button></header><div class="hud"><span id="gear">Siringa 5 cc</span><span id="hearts" aria-live="polite"></span><span id="stats"></span></div><div class="arena"><canvas id="screen" width="360" height="480" aria-label="Arena del DEA di Prato"></canvas><div class="panel" id="reward" hidden><div class="card reward-card" role="status"><small>PAUSA PREMIO</small><strong id="reward-title"></strong><small id="reward-detail"></small><p id="reward-hearts"></p></div></div><div class="panel" id="panel"><div class="card"><small>DEA DI PRATO · TURNO NOTTURNO</small><h1 id="title">Codice<br>Siringa</h1><p id="intro">Sala d’attesa piena. I microbi hanno saltato il triage.</p><small id="help">Trascina per muoverti. Lo sparo è automatico. Esci dalle corsie rosse quando lampeggiano. Raccogli le croci verdi a fine schema. Abbatti la barella nei codici rossi per guadagnarti una pausa.</small><button id="start">Entra in turno</button></div></div></div><p id="notice"></p><div class="controls"><button id="shock">1 · Scossa</button><button id="laser">2 · Laser</button><button id="echo">3 · Eco</button></div><div class="bomb-rack" role="group" aria-label="Riserva bombe">
+<button id="bomb-0" style="--bomb-color:#ffad87" title="Adrenalina · ripulisce le raffiche">Adrenalina <span>×0</span></button>
+<button id="bomb-1" style="--bomb-color:#9bdcff" title="Cortisone · rallenta i nemici">Cortisone <span>×0</span></button>
+<button id="bomb-2" style="--bomb-color:#e7adff" title="Linezolid · colpisce anche attraverso gli scudi">Linezolid <span>×0</span></button>
+</div></main>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('screen'), c = canvas.getContext('2d');
+const W = 360, H = 480, shipY = 438;
+const gear = ['Siringa 5 cc','Siringa 20 cc','Schizzettone','Flebo','Pompa d’infusione','Pompa + Defibrillatore','Pompa + Laser a eccimeri','Pompa + Ecografo'];
+const waves = [
+ ['Escherichia coli','Ceppo sensibile','#90f58a',1,'rod','Pareva una notte tranquilla.'],
+ ['Staphylococcus aureus','MRSA · corazza','#ffd76f',2,'cluster','La barella 7 è ancora in corridoio.'],
+ ['Virus dell’influenza A','A(H1N1)pdm09 · scatti laterali','#ffaac9',1,'virus','Chi ha detto la parola con la Q?'],
+ ['Enterococcus faecium','VRE · doppia corazza','#ff9e80',3,'cluster','Il laboratorio ha chiamato. Due volte.'],
+ ['Klebsiella pneumoniae','KPC · corazza pesante','#ad9cff',4,'rod','Il posto letto è in arrivo. Si dice.'],
+ ['Pseudomonas aeruginosa','MDR · biofilm arcade','#76e5ff',4,'rod','Il biofilm ha preso il numerino.'],
+ ['Acinetobacter baumannii','CRAB · avanza a scatti','#ffc095',4,'rod','Abbiamo una pompa. E pure il laser.'],
+ ['Staphylococcus aureus','Boss MRSA · scudo a fasi','#ff81ad',150,'cluster','Il primario dei microbi vuole parlare con te.']
+];
+const formations = [[8,10,11],[9,11,12],[10,12,13],[11,12,14],[11,12,13,14],[12,13,14,15],[12,13,14,15],[10,12,14,1]];
+const holdSeconds = [12,12,13,14,14,15,16,16];
+let state='menu', wave=0, group=0, stage=0, score=0, lives=5, x=180, target=180, now=0, dt=0, last=0;
+let fleet=[],shots=[],hazards=[],parts=[],sparks=[],beams=[], direction=1, phase=0, fireAt=0, attackAt=0, safeUntil=0, scanUntil=0, changeAt=0, regroupAt=0, refillAt=0, groupUntil=0, threatY=0;
+let strike=null, nextStrike=0, labelAt=0;
+const cases = [
+ {name:'EPA',specialist:'Rianimatore',code:'red',weapon:{name:'CPAP',spread:[-54,0,54],damage:2,interval:0.2}},
+ {name:'IMA',specialist:'Cardiologo',code:'red',weapon:{name:'Angioplastica',spread:[0],damage:4,interval:0.19}},
+ {name:'Stroke',specialist:'Neurologo',code:'red',weapon:{name:'Trombolitico',spread:[-18,18],damage:3,interval:0.22}},
+ {name:'Politrauma',specialist:'Chirurgo',code:'red',weapon:{name:'Tubo toracico',spread:[-62,0,62],damage:3,interval:0.24}},
+ {name:'Frattura',specialist:'Ortopedico',code:'yellow',weapon:{name:'Stecca',spread:[0],damage:3,interval:0.17}},
+ {name:'Colica renale',specialist:'Urologo',code:'yellow',weapon:{name:'Analgesico',spread:[-28,28],damage:2,interval:0.19}},
+ {name:'Trauma oculare',specialist:'Oculista',code:'yellow',weapon:{name:'Lavaggio oculare',spread:[-85,-28,28,85],damage:2,interval:0.26}}
+];
+const codes = {
+ red:{name:'Codice rosso',seconds:10,points:750,background:'#261323',pulse:'193,36,49',ink:'#ffdad4',accent:'#ff9086',dark:'#53232d'},
+ yellow:{name:'Codice giallo',seconds:12,points:450,background:'#292119',pulse:'163,115,22',ink:'#fff0c1',accent:'#ffe28d',dark:'#584426'}
+};
+const bombs = [
+ {name:'Adrenalina',symbol:'A',color:'#ffad87',damage:3},
+ {name:'Cortisone',symbol:'C',color:'#9bdcff',damage:2},
+ {name:'Linezolid',symbol:'L',color:'#e7adff',damage:6}
+];
+const firstBombDrop=14, bombDropInterval=28;
+let bombStock=[0,0,0], bombDrops=[], killsUntilDrop=firstBombDrop, nextBombType=0, slowUntil=0, bombFlash=null;
+let bombNotice='', bombNoticeUntil=0;
+const breakRewards = [
+ { title:'☕ Pausa caffè', detail:'Un espresso al volo.', heal:2 },
+ { title:'🥪 Panino al volo', detail:'Mezzo panino tra un paziente e l’altro.', heal:1 },
+ { title:'🥐 Paste offerte da un parente', detail:'«Dottore, queste sono per il turno.»', heal:3 }
+];
+let rewardTime=0, rewardIndex=0, hurtUntil=0;
+const consultantHalfWidth=23, consultantHalfHeight=20, cabinetY=206;
+let emergency=null, nextEmergencyAt=0, lastCase=null, emergencyResult='', emergencyResultUntil=0;
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let cooldown=[0,0,0], keys=new Set(), activePointer=null, best=0;
+try { best=Number(localStorage.getItem('codice-siringa-record'))||0; } catch {}
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+function rect(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function formation(count,columns,elite=false){
+ const [, ,color,hp,shape]=waves[wave];
+ const health=wave===7?4:hp;
+ direction=group%2===0?1:-1;threatY=52;
+ fleet=Array.from({length:count},(_,i)=>{
+  const row=Math.floor(i/columns), width=Math.min(columns,count-row*columns);
+  const armored=elite&&i===Math.floor(Math.min(columns,count)/2);
+  const armor=armored?3+Math.floor(wave/2):0;
+  return {x:180+(i%columns-(width-1)/2)*44,y:52+row*36,offsetY:row*36,hp:health+armor,max:health+armor,color,shape,armored};
+ });
+}
+function spawn(){
+ const [, ,color,hp,shape]=waves[wave];
+ const count=formations[wave][group], boss=wave===7&&count===1;
+ phase=0;shots=[];hazards=[];parts=[];beams=[];strike=null;
+ changeAt=regroupAt=refillAt=0;attackAt=now+1.5;nextStrike=now+3.8;
+ groupUntil=boss?0:now+holdSeconds[wave];
+ if(boss){
+  direction=1;fleet=[{x:180,y:86,hp,max:hp,color,shape,boss:true}];
+  return;
+ }
+ formation(count,group%2===0?5:6,group===formations[wave].length-1||wave===7&&group===2);
+}
+function tickStrike(boss){
+ if(!strike&&now>=nextStrike&&(wave>=2&&group>0||boss)){
+  strike={x:clamp(x,30,W-30),width:38+Math.min(wave,6)*4+(boss?phase*10:0),impact:now+.95,fired:false};
+  nextStrike=now+(boss?4.7-phase*.65:6.7-wave*.27);
+ }
+ if(!strike||now<strike.impact)return;
+ if(!strike.fired){
+  strike.fired=true;
+  if(Math.abs(x-strike.x)<strike.width/2)damage();
+ }
+ if(now>=strike.impact+.21)strike=null;
+}
+function updateLabels(){
+ $('gear').textContent=gear[stage];
+ $('hearts').textContent='♥'.repeat(Math.max(0,lives))+'♡'.repeat(Math.max(0,5-lives));
+ $('hearts').classList.toggle('low',state==='play'&&lives<=1);
+ $('hearts').setAttribute('aria-label',lives+' vite su 5');
+ document.querySelector('.hud').classList.toggle('hurt',now<hurtUntil);
+ $('stats').textContent=String(score).padStart(4,'0');
+ const [name,res,,, ,quip]=waves[wave];
+ $('notice').textContent=emergency?codes[emergency.caseInfo.code].name+' · '+emergency.caseInfo.name+' · '+emergency.caseInfo.specialist+' intercetta i colpi.':
+  now<bombNoticeUntil?bombNotice:now<emergencyResultUntil?emergencyResult:'Ondata '+(wave+1)+'/8 · Gruppo '+(group+1)+'/'+formations[wave].length+' · '+name+' · '+res+'. '+quip;
+ ['shock','laser','echo'].forEach((id,i)=>{
+  const left=Math.max(0,Math.ceil(cooldown[i]-now));
+  const label=['Scossa','Laser','Eco'][i];
+  $(id).disabled=state!=='play'||rewardTime>0||emergency!==null||stage<i+5||left>0;
+  $(id).textContent=left?label+' '+left+' s':(i+1)+' · '+label;
+ });
+ bombs.forEach((bomb,i)=>{
+  const button=$('bomb-'+i);
+  button.disabled=state!=='play'||rewardTime>0||!bombStock[i]||!(emergency||fleet.length||hazards.length||strike);
+  button.querySelector('span').textContent='×'+bombStock[i];
+  button.setAttribute('aria-label',bomb.name+', '+bombStock[i]+' cariche');
+ });
+}
+function overlay(title,intro,help,button){
+ $('title').textContent=title;$('intro').textContent=intro;$('help').textContent=help;
+ $('start').textContent=button;$('panel').hidden=false;
+}
+function restart(){
+ rewardTime=0;rewardIndex=0;hurtUntil=0;
+ $('reward').hidden=true;
+ bombStock=[0,0,0];bombDrops=[];killsUntilDrop=firstBombDrop;nextBombType=0;slowUntil=0;bombFlash=null;bombNoticeUntil=0;
+ emergency=null;nextEmergencyAt=now+23+Math.random()*7;emergencyResultUntil=0;
+ $('game').classList.remove('red-mode','yellow-mode');
+ wave=group=stage=score=0;lives=5;x=target=180;safeUntil=scanUntil=0;cooldown=[0,0,0];
+ sparks=[];keys.clear();activePointer=null;fireAt=now;spawn();state='play';$('panel').hidden=true;updateLabels();
+}
+function pause(){
+ if(state==='play'){
+  state='pause';keys.clear();activePointer=null;
+  overlay('Pausa','Anche in DEA ogni tanto si respira.','Record locale · '+best,'Riprendi');
+ } else if(state==='pause'){state='play';$('panel').hidden=true;}
+ updateLabels();
+}
+function finish(won){
+ state='end';best=Math.max(score,best);
+ try {localStorage.setItem('codice-siringa-record',String(best));}catch{}
+ overlay(won?'Turno finito!':'Turno interrotto',won?'Boss abbattuto. Il cambio è arrivato.':'La sala d’attesa è ancora piena.','Punti '+score+' · Record '+best,'Ricomincia');
+}
+function shielded(enemy){
+ return now>=scanUntil&&((enemy.boss&&phase>0&&now%3.4<(phase===1?.7:1.05))||
+  (wave===5&&Math.floor(now+enemy.x/65)%4===0));
+}
+function hit(enemy,damage,special=false){
+ if(shielded(enemy)&&!special){burst(enemy.x,enemy.y,'#a5eaff',3);return}
+ enemy.hp-=damage;burst(enemy.x,enemy.y,enemy.color,enemy.hp<=0?12:3);
+ if(enemy.hp<=0){
+  score+=enemy.boss?1500:100+wave*25;fleet=fleet.filter(e=>e!==enemy);
+  if(!enemy.boss&&--killsUntilDrop===0){
+   bombDrops.push({x:clamp(enemy.x,30,W-30),y:enemy.y,type:nextBombType,expires:0});
+   nextBombType=(nextBombType+1)%bombs.length;killsUntilDrop=bombDropInterval;
+  }
+ }
+}
+function useBomb(index){
+ if(state!=='play'||rewardTime>0||!bombStock[index]||!(emergency||fleet.length||hazards.length||strike))return;
+ const bomb=bombs[index];
+ bombStock[index]--;
+ bombFlash={color:bomb.color,left:.40};
+ if(emergency){
+  if(index===1)emergency.slowUntil=emergency.elapsed+3;
+  emergency.hp-=bomb.damage;
+  if(emergency.hp<=0){endEmergency(true);return}
+ }else{
+  if(index===0)hazards=[];
+  if(index===1){slowUntil=now+3;strike=null;}
+  for(const enemy of [...fleet])hit(enemy,bomb.damage,index===2);
+ }
+ updateLabels();
+}
+function tickBombDrops(){
+ bombDrops=bombDrops.filter(drop=>{
+  drop.y=Math.min(shipY,drop.y+145*dt);
+  if(drop.y===shipY&&!drop.expires)drop.expires=now+6;
+  if(Math.abs(drop.x-x)<24&&Math.abs(drop.y-shipY)<22){
+   bombStock[drop.type]++;
+   bombNotice=bombs[drop.type].name+' raccolta · Tocca il pulsante in basso per usarla.';
+   bombNoticeUntil=now+2.6;
+   burst(drop.x,drop.y,bombs[drop.type].color,12);
+   updateLabels();
+   return false;
+  }
+  return !drop.expires||now<drop.expires;
+ });
+}
+function burst(x,y,color,n){
+ for(let i=0;i<n;i++)sparks.push({x,y,vx:Math.random()*160-80,vy:Math.random()*160-80,color,life:.36});
+}
+function module(i){
+ if(state!=='play'||rewardTime>0||emergency||stage<i+5||cooldown[i]>now||!fleet.length)return;
+ cooldown[i]=now+[4,5,6][i];
+ const targets=[...fleet].sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x));
+ if(i===2){scanUntil=now+3;for(const e of targets)hit(e,2,true);}
+ if(i===1){
+  const line=targets[0].x;beams.push({x,y:shipY,ex:line,ey:24,color:'#ff8ac2',end:now+.22});
+  for(const e of targets)if(Math.abs(e.x-line)<28)hit(e,6,true);
+ }
+ if(i===0){
+  let origin={x,y:shipY};for(const e of targets.slice(0,5)){
+   beams.push({x:origin.x,y:origin.y,ex:e.x,ey:e.y,color:'#ffeb77',end:now+.27});
+   hit(e,5,true);origin=e;
+  }
+ }
+}
+function damage(){
+ if(now<safeUntil)return; safeUntil=now+1.1;lives--;hurtUntil=now+.5;burst(x,shipY,'#ff838a',18);
+ bombNotice=lives>0?'Colpito · −1 ♥ · restano '+lives+'/5':'';bombNoticeUntil=now+1.6;updateLabels();
+ if(lives<=0)finish(false);
+}
+function moveShip(){
+ if(keys.has('ArrowLeft')||keys.has('a'))target=x-20;
+ if(keys.has('ArrowRight')||keys.has('d'))target=x+20;
+ x=clamp(x+clamp(target-x,-440*dt,440*dt),18,W-18);
+}
+function shoot(list){
+ const spread=stage===0?[0]:stage<3?[-24,24]:[-55,0,55];
+ for(const vx of spread)list.push({x:x+vx*.11,y:shipY-21,vx});
+ return [.23,.20,.18,.16,.13,.13,.13,.13][stage];
+}
+function startEmergency(){
+ const available=cases.filter(entry=>entry!==lastCase);
+ const caseInfo=available[Math.floor(Math.random()*available.length)];
+ lastCase=caseInfo;
+ const hp=caseInfo.code==='red'?30+stage*6:20+stage*4;
+ const phase=Math.random()*Math.PI*2;
+ emergency={caseInfo,theme:codes[caseInfo.code],x:32,direction:1,hp,max:hp,elapsed:0,fireAt:0,shots:[],
+  consultant:{x:180+Math.sin(phase)*49,y:278+Math.sin(phase)*88,phase,blockedUntil:0},
+  cabinet:{x:Math.random()<.5?54:W-54,hp:4},weapon:null,motionTime:0,slowUntil:0};
+ $('game').classList.add(caseInfo.code+'-mode');
+ updateLabels();
+}
+function endEmergency(won){
+ const {caseInfo,theme,x:stretcherX}=emergency;
+ const rewarded=won&&caseInfo.code==='red';
+ if(won){
+  score+=theme.points;
+  burst(stretcherX,121,theme.accent,26);
+ }
+ emergencyResult=won?theme.name+' chiuso · +'+theme.points+' punti'+(rewarded?' · pausa meritata.':'.'):
+  'La barella è scappata. Si torna in reparto.';
+ emergencyResultUntil=now+2.7;
+ emergency=null;nextEmergencyAt=now+62+Math.random()*22;
+ $('game').classList.remove(caseInfo.code+'-mode');
+ if(rewarded)startRewardBreak(false);
+ updateLabels();
+}
+function tickEmergency(){
+ const event=emergency;
+ event.elapsed+=dt;
+ if(event.elapsed>=event.theme.seconds){endEmergency(false);return}
+ moveShip();
+ const red=event.caseInfo.code==='red';
+ const pace=event.elapsed<event.slowUntil?.32:1;
+ event.motionTime+=dt*pace;
+ const speed=((red?150:115)+event.elapsed*(red?12:6)+stage*6)*pace;
+ event.x=clamp(event.x+event.direction*speed*dt,32,W-32);
+ if(event.x===32||event.x===W-32)event.direction*=-1;
+ const consultant=event.consultant;
+ consultant.x=180+Math.sin(event.motionTime*1.35+consultant.phase)*49;
+ consultant.y=278+Math.sin(event.motionTime*(red?2.45:1.9)+consultant.phase)*88;
+ if(event.elapsed>=event.fireAt){
+  const weapon=event.weapon;
+  if(weapon){
+   for(const vx of weapon.spread)event.shots.push({x:x+vx*.10,y:shipY-21,vx,damage:weapon.damage});
+   event.fireAt=event.elapsed+weapon.interval;
+  }else event.fireAt=event.elapsed+shoot(event.shots);
+ }
+ const cabinet=event.cabinet;
+ for(const shot of event.shots){
+  shot.x+=shot.vx*dt;shot.y-=440*dt;
+  if(Math.abs(shot.x-consultant.x)<consultantHalfWidth&&Math.abs(shot.y-consultant.y)<consultantHalfHeight){
+   consultant.blockedUntil=event.elapsed+.18;
+   shot.y=-20;
+  }else if(cabinet.hp>0&&Math.abs(shot.x-cabinet.x)<19&&Math.abs(shot.y-cabinetY)<23){
+   cabinet.hp--;
+   shot.y=-20;
+   if(cabinet.hp===0){
+    event.weapon=event.caseInfo.weapon;
+    event.fireAt=event.elapsed;
+   }
+  }else if(Math.abs(shot.x-event.x)<29&&Math.abs(shot.y-121)<16){
+   event.hp-=shot.damage??(stage>=4?2:1);
+   shot.y=-20;
+   if(event.hp<=0){endEmergency(true);return}
+  }
+ }
+ event.shots=event.shots.filter(shot=>shot.y>0&&shot.x>0&&shot.x<W);
+}
+let rewardAdvance=false;
+function startRewardBreak(advance){
+ rewardAdvance=advance;hurtUntil=0;bombNoticeUntil=0;
+ const reward=breakRewards[rewardIndex];
+ const restored=Math.min(reward.heal,5-lives);
+ lives+=restored;
+ rewardIndex=(rewardIndex+1)%breakRewards.length;
+ rewardTime=2.4;activePointer=null;target=x;
+ $('reward-title').textContent=reward.title;
+ $('reward-detail').textContent=reward.detail;
+ $('reward-hearts').textContent=restored?'+'+restored+' ♥ · '+lives+'/5':'Salute al massimo · 5/5 ♥';
+ $('reward').hidden=false;
+ updateLabels();
+}
+function advanceFormation(){
+ if(group+1<formations[wave].length)regroupAt=now+1.1;
+ else{
+  parts=[{x:clamp(x,65,295),y:120}];changeAt=Infinity;
+ }
+}
+function tickRewardBreak(){
+ rewardTime=Math.max(0,rewardTime-dt);
+ if(rewardTime===0){
+  $('reward').hidden=true;
+  if(rewardAdvance)advanceFormation();
+  updateLabels();
+ }
+}
+function tick(){
+ moveShip();
+ tickBombDrops();
+ if(fleet.length&&now>=fireAt)fireAt=now+shoot(shots);
+ if(fleet.length){
+  const boss=fleet[0].boss;
+  if(boss)phase=fleet[0].hp<=fleet[0].max/3?2:fleet[0].hp<=fleet[0].max*2/3?1:0;
+  const sprint=(wave===2||wave===6)&&Math.floor(now*3)%3===0;
+  const slowed=now<slowUntil;
+  const speed=(boss?95+phase*19:27+wave*5+group*5)*(sprint?2.3:1)*(slowed?.32:1);
+  if(fleet.some(e=>e.x+direction*speed*dt>(boss?305:333)||e.x+direction*speed*dt<(boss?55:27))){
+   direction*=-1;if(!boss)threatY+=12;
+  }
+  for(const e of fleet){
+   e.x+=direction*speed*dt;
+   e.y=boss?95+Math.sin(now*(2+phase*.6))*(28+phase*7):threatY+e.offsetY;
+  }
+  if(fleet.some(e=>e.y>shipY-35)){finish(false);return}
+  if(!slowed&&now>=attackAt){
+   const e=fleet[Math.floor(Math.random()*fleet.length)];
+   const spread=boss?[[-75,0,75],[-120,-40,40,120],[-148,-74,0,74,148]][phase]:
+    wave>=3&&group>0?[-28,28]:[0];
+   const aimed=clamp((x-e.x)*(122+wave*10)/Math.max(100,shipY-e.y-13),-105,105);
+   for(const v of spread)hazards.push({x:e.x,y:e.y+13,vx:aimed+v});
+   attackAt=now+(boss?[.65,.52,.42][phase]:Math.max(.46,1.24-wave*.077-group*.10));
+  }
+  if(!slowed)tickStrike(boss);
+  if(state!=='play')return;
+ }
+ for(const s of shots){
+  s.x+=s.vx*dt;s.y-=440*dt;
+  const e=fleet.find(e=>Math.abs(s.x-e.x)<(e.boss?31:16)&&Math.abs(s.y-e.y)<(e.boss?30:14));
+  if(e){hit(e,stage>=4?2:1);s.y=-20;}
+ }
+ shots=shots.filter(s=>s.y>0&&s.x>0&&s.x<W);
+ for(const h of hazards){
+  h.x+=h.vx*dt;h.y+=(122+wave*10)*dt;
+  if(Math.abs(h.y-shipY)<16&&Math.abs(h.x-x)<15){h.y=H+10;damage();if(state!=='play')return;}
+ }
+ hazards=hazards.filter(h=>h.y<H);
+ if(!fleet.length&&!changeAt&&!regroupAt&&!refillAt){
+  strike=null;
+  if(now<groupUntil){
+   refillAt=now+.65;
+  }else{
+   hazards=[];shots=[];
+   if(wave===7&&group+1===formations[wave].length){finish(true);return}
+   advanceFormation();
+  }
+ }
+ if(refillAt&&now>=refillAt){
+  formation(4+Math.floor(wave/2),5,wave>=4&&group>0);
+  refillAt=0;attackAt=Math.max(now+.65,attackAt);nextStrike=Math.max(nextStrike,now+.8);
+ }
+ if(regroupAt&&now>=regroupAt){group++;spawn();}
+ if(parts.length){
+  const p=parts[0];p.y=Math.min(shipY,p.y+170*dt);
+  if(Math.abs(p.x-x)<25&&Math.abs(p.y-shipY)<23){
+   stage++;score+=150;lives=Math.min(5,lives+1);parts=[];changeAt=now+.65;burst(x,shipY,'#75fcce',25);
+  }
+ }
+ if(changeAt&&now>=changeAt){wave++;group=0;spawn();}
+ sparks=sparks.filter(p=>(p.life-=dt)>0);
+ for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;}
+ beams=beams.filter(b=>b.end>now);
+}
+function microbe(e){
+ c.save();c.translate(Math.round(e.x),Math.round(e.y));if(e.boss)c.scale(2.15,2.15);
+ const color=e.color;
+ if(e.shape==='rod'){rect(-14,-7,28,14,color);rect(-10,-10,20,20,color);rect(14,1,6,3,color);rect(18,4,4,3,color);}
+ if(e.shape==='cluster')for(const [a,b] of [[-8,-7],[3,-9],[9,0],[-10,3],[0,6]])rect(a-5,b-5,10,10,color);
+ if(e.shape==='virus'){
+  rect(-9,-9,18,18,color);
+  for(const [a,b] of [[-14,0],[14,0],[0,-14],[0,14],[-10,-10],[10,-10],[-10,10],[10,10]])rect(a-2,b-2,5,5,color);
+ }
+ rect(-6,-3,3,4,'#101523');rect(4,-3,3,4,'#101523');
+ if(e.armored){c.strokeStyle='#ffda82';c.strokeRect(-18,-14,36,29);}
+ if(shielded(e)){c.strokeStyle='#76e5ff';c.strokeRect(-19,-16,38,33);}
+ if(e.max>1){rect(-14,15,28,3,'#354159');rect(-14,15,28*e.hp/e.max,3,color);}
+ if(e.boss){rect(-12,-19,24,5,'#ffdf79');for(const a of [-12,-2,8])rect(a,-24,4,5,'#ffdf79');}
+ c.restore();
+}
+function ship(){
+ c.save();c.translate(Math.round(x),shipY);
+ if(now<safeUntil&&Math.floor(now*18)%2===0)c.globalAlpha=.35;
+ const width=[8,12,17,20,25,25,25,25][stage], cyan='#75fcce';
+ if(stage<3){
+  rect(-1,-30,2,13,'#ecffff');rect(-width/2,-17,width,24,'#edf6ff');rect(-width/2+2,-10,width-4,14,cyan);
+  rect(-width/2-3,6,width+6,3,'#abd4ec');rect(-2,9,4,7,'#edf6ff');rect(-width/2,15,width,3,'#edf6ff');
+  for(let i=0;i<3;i++)rect(1,-12+i*5,Math.min(width/2,5),1,'#305773');
+ }else{
+  rect(-width/2,-16,width,29,'#e1edff');rect(-width/2-4,-10,5,19,'#80a1c8');
+  rect(-width/2+3,-10,width-6,13,stage===3?'#8ff5d7':'#162741');rect(-3,-21,6,5,cyan);
+  if(stage>=4){rect(-7,-4,14,2,cyan);rect(-4,-7,2,7,cyan);rect(-5,7,4,3,'#ffac72');rect(2,7,4,3,cyan);}
+  if(stage>=5){rect(-22,-7,9,16,'#ffe381');rect(-21,-3,6,2,'#19243a');}
+  if(stage>=6){rect(13,-9,8,18,'#ff8ac2');rect(15,-13,4,4,'#ff8ac2');}
+  if(stage>=7){rect(-7,13,14,5,'#86b7ff');rect(-3,18,6,4,'#86b7ff');}
+ }
+ rect(-4,stage>=7?24:20,8,2,'#50a2e8');c.restore();
+}
+function drawConsultant(event){
+ const {x,y,blockedUntil}=event.consultant;
+ c.save();c.translate(Math.round(x),Math.round(y));
+ rect(-7,-19,14,13,'#edb68d');rect(-8,-20,16,5,'#4c4053');
+ rect(-14,-6,28,21,'#e5e9f4');rect(-21,-3,8,13,'#bfd0e5');rect(13,-3,8,13,'#bfd0e5');
+ rect(-6,-5,12,16,'#7fa6c3');rect(-11,14,8,6,'#a4b8cf');rect(3,14,8,6,'#a4b8cf');
+ rect(7,-2,5,4,event.theme.accent);
+ if(event.elapsed<blockedUntil){
+  c.strokeStyle=event.theme.ink;
+  c.lineWidth=2;
+  c.strokeRect(-consultantHalfWidth,-consultantHalfHeight,consultantHalfWidth*2,consultantHalfHeight*2);
+ }
+ c.textAlign='center';c.font='bold 13px monospace';c.fillStyle=event.theme.ink;
+ c.fillText(event.caseInfo.specialist.toUpperCase(),0,-27);
+ c.restore();
+}
+function renderEmergency(){
+ const event=emergency, theme=event.theme;
+ const pulse=reduceMotion.matches?.45:(1+Math.sin(event.elapsed*Math.PI*3))/2;
+ rect(0,0,W,H,theme.background);
+ c.fillStyle='rgba('+theme.pulse+','+(.10+pulse*.26)+')';c.fillRect(0,0,W,H);
+ for(let y=24;y<H;y+=24)rect(0,y,W,1,theme.accent+'20');
+ rect(0,shipY+27,W,1,theme.accent+'73');
+ c.textAlign='center';c.fillStyle=theme.ink;c.font='bold 18px monospace';
+ c.fillText(theme.name.toUpperCase()+' · '+event.caseInfo.name.toUpperCase(),W/2,36);
+ c.font='bold 14px monospace';
+ c.fillText('ABBATTI LA BARELLA · '+Math.ceil(theme.seconds-event.elapsed)+' s',W/2,63);
+ rect(65,75,230,4,theme.dark);rect(65,75,230*(1-event.elapsed/theme.seconds),4,theme.accent);
+ c.save();c.translate(Math.round(event.x),121);
+ rect(-27,-9,54,10,'#f1e4dd');rect(-30,0,60,4,'#ff9b86');
+ rect(-22,4,4,9,'#b4bdd0');rect(18,4,4,9,'#b4bdd0');rect(-22,7,44,3,'#b4bdd0');
+ rect(-25,13,9,5,'#ffcdab');rect(15,13,9,5,'#ffcdab');
+ rect(-30,-14,4,15,'#f9d3c4');rect(26,-16,4,17,'#f9d3c4');
+ rect(-5,-19,10,3,'#fff0dd');rect(-2,-22,4,9,'#fff0dd');
+ rect(-27,24,54,3,theme.dark);rect(-27,24,54*event.hp/event.max,3,theme.accent);
+ c.restore();
+ const cabinet=event.cabinet;
+ c.save();c.translate(cabinet.x,cabinetY);
+ if(cabinet.hp>0){
+  rect(-19,-23,38,46,theme.ink);rect(-16,-20,32,40,'#283452');
+  rect(-2,-18,4,36,theme.dark);rect(-9,0,4,3,theme.ink);rect(5,0,4,3,theme.ink);
+  for(let i=0;i<cabinet.hp;i++)rect(-10+i*12,25,8,3,theme.accent);
+  c.textAlign='center';c.font='bold 11px monospace';c.fillStyle=theme.ink;
+  c.fillText('ARMADIETTO',0,-30);
+ }else{
+  c.strokeStyle=theme.accent;c.strokeRect(-18,-22,36,44);
+  rect(-5,-19,10,38,theme.dark);
+ }
+ c.restore();
+ for(const shot of event.shots)rect(shot.x-1,shot.y-6,shot.damage?4:3,10,shot.damage?theme.accent:'#86ffe0');
+ drawConsultant(event);
+ c.textAlign='center';c.font='bold 13px monospace';c.fillStyle=event.weapon?theme.accent:theme.ink;
+ c.fillText(event.weapon?'ARMA ATTIVA · '+event.weapon.name.toUpperCase():'COLPISCI L’ARMADIETTO PER L’ARMA',W/2,397);
+ ship();
+}
+function render(){
+ if(emergency){renderEmergency();return}
+ rect(0,0,W,H,'#0e1728');
+ for(let i=0;i<66;i++){const y=(i*89+now*(8+i%4)*2)%H;rect((i*149)%W,y,i%3===0?2:1,1,i%3?'#293954':'#526886')}
+ for(let gy=0;gy<H;gy+=24)rect(0,gy,W,1,'#172337');
+ rect(0,shipY+27,W,1,'#354563');
+ if(state==='menu'&&!fleet.length){microbe({x:180,y:85,color:'#ff81ad',shape:'cluster',max:1,boss:true});}
+ if(strike){
+  const left=strike.x-strike.width/2;
+  rect(left,0,strike.width,H,strike.fired?'#ff8c7777':'#ff716425');
+  if(!strike.fired){
+   rect(left,0,1,H,'#ff977f');rect(left+strike.width,0,1,H,'#ff977f');
+   rect(left,shipY+22,strike.width,4,'#ff977f');
+  }
+ }
+ for(const e of fleet)microbe(e);
+ if(state==='play'&&!parts.length&&!changeAt){
+  const boss=fleet[0]?.boss;
+  const seconds=Math.max(0,Math.ceil(groupUntil-now));
+  const [name,res,color]=waves[wave];
+  rect(0,0,W,40,'#0e1728cc');
+  c.textAlign='center';c.font='bold 17px monospace';c.fillStyle=color;
+  c.fillText(name.toUpperCase(),W/2,18,W-16);
+  c.font='bold 11px monospace';c.fillStyle='#b8ffdf';
+  c.fillText(res+' · '+(boss?'FASE '+(phase+1)+'/3':seconds?'rinforzi per '+seconds+' s':'ultimi nemici'),W/2,34,W-16);
+ }
+ for(const s of shots)rect(s.x-1,s.y-6,3,10,'#86ffe0');
+ for(const h of hazards)rect(h.x-2,h.y-3,5,8,'#ff8c9b');
+ for(const p of parts){
+  rect(p.x-13,p.y-13,26,26,'#1d665c');rect(p.x-3,p.y-9,6,18,'#75fcce');rect(p.x-9,p.y-3,18,6,'#75fcce');
+  c.font='13px monospace';c.textAlign='center';c.fillStyle='#b8ffdf';c.fillText(gear[stage+1].replace('Pompa + ',''),clamp(p.x,92,268),p.y-19);
+ }
+ for(const drop of bombDrops){
+  const bomb=bombs[drop.type];
+  rect(drop.x-11,drop.y-10,22,20,bomb.color);
+  rect(drop.x-8,drop.y-7,16,14,'#252137');
+  c.font='bold 12px monospace';c.textAlign='center';c.fillStyle=bomb.color;
+  c.fillText(bomb.symbol,drop.x,drop.y+4);
+ }
+ if(regroupAt||refillAt){
+  rect(38,192,284,57,'#1b2a43');
+  c.font='bold 14px monospace';c.textAlign='center';c.fillStyle='#ffcb85';
+  c.fillText(wave===7&&group===2?'ARRIVA IL BOSS MRSA':'ARRIVANO I RINFORZI',180,226);
+ }
+ for(const b of beams){c.strokeStyle=b.color;c.lineWidth=4;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.ex,b.ey);c.stroke();}
+ if(scanUntil>now)rect(0,((scanUntil-now)*200)%H,W,2,'#83cef9');
+ for(const p of sparks)rect(p.x,p.y,3,3,p.color);
+ ship();
+ if(now<hurtUntil){c.globalAlpha=(hurtUntil-now)/.5*(reduceMotion.matches?.5:1);c.strokeStyle='#ff3b4e';c.lineWidth=10;c.strokeRect(5,5,W-10,H-10);c.globalAlpha=1;}
+}
+function frame(ms){
+ dt=Math.min(.04,(ms-last)/1000);last=ms;
+ if(state==='play'){
+  if(rewardTime>0)tickRewardBreak();
+  else if(emergency)tickEmergency();
+  else{
+   now+=dt;
+   if(now>=nextEmergencyAt&&fleet.length&&!fleet[0].boss&&!strike)startEmergency();
+   else tick();
+   if(now>=labelAt||state!=='play'){updateLabels();labelAt=now+.1;}
+  }
+ }
+ render();
+ if(bombFlash){
+  c.globalAlpha=bombFlash.left*(reduceMotion.matches?.4:1);
+  c.strokeStyle=bombFlash.color;c.lineWidth=7;c.strokeRect(4,4,W-8,H-8);
+  c.globalAlpha=1;
+  if(state==='play'&&(bombFlash.left-=dt)<=0)bombFlash=null;
+ }
+ requestAnimationFrame(frame);
+}
+function aim(event){
+ const r=canvas.getBoundingClientRect();
+ const scale=Math.min(r.width/W,r.height/H), width=W*scale, left=r.left+(r.width-width)/2;
+ const inset=event.pointerType==='touch'?Math.min(16,width/5):0;
+ if(width>0)target=clamp((event.clientX-left-inset)/(width-2*inset)*W,18,W-18);
+}
+function stopDrag(event){
+ if(event.pointerId===activePointer)activePointer=null;
+}
+canvas.addEventListener('pointerdown',event=>{
+ if(state!=='play'||rewardTime>0||event.button!==0||(activePointer!==null&&!event.isPrimary))return;
+ activePointer=event.pointerId;
+ aim(event);
+ try{canvas.setPointerCapture(event.pointerId)}catch{}
+});
+window.addEventListener('pointermove',event=>{
+ if(state!=='play'||event.pointerId!==activePointer)return;
+ if(event.pointerType==='mouse'&&event.buttons===0)stopDrag(event);
+ else aim(event);
+});
+window.addEventListener('pointerup',stopDrag);
+window.addEventListener('pointercancel',stopDrag);
+canvas.addEventListener('lostpointercapture',stopDrag);
+window.addEventListener('blur',()=>{
+ activePointer=null;
+ keys.clear();
+});
+window.addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight','a','d','1','2','3','4','5','6','Escape'].includes(e.key))e.preventDefault();
+ keys.add(e.key);if(!e.repeat&&e.key==='Escape')pause();if(['1','2','3'].includes(e.key))module(Number(e.key)-1);
+ if(!e.repeat&&['4','5','6'].includes(e.key))useBomb(Number(e.key)-4);
+});
+window.addEventListener('keyup',e=>keys.delete(e.key));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause();});
+$('start').onclick=()=>state==='pause'?pause():restart();$('pause').onclick=pause;
+['shock','laser','echo'].forEach((id,i)=>$(id).onclick=()=>module(i));
+bombs.forEach((_,i)=>$('bomb-'+i).onclick=()=>useBomb(i));
+updateLabels();requestAnimationFrame(frame);
+</script>
+</html>
