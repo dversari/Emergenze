@@ -68,6 +68,24 @@ export type Esito =
   | { tipo: 'errore'; msg: string }
   | { tipo: 'scegli'; lato: 1 | 2; sigla: string; data: string; opzioni: { t: Turno; descr: string }[] }
   | { tipo: 'ok'; cambi: Nuovo[]; avvisi: string[] }
+  | Posizione
+
+/* Due colleghi nello stesso turno (mattina/pomeriggio) dello stesso giorno: si può solo scambiare la postazione */
+export type Posizione = { tipo: 'posizione'; domanda: string; cambi: Nuovo[] }
+type Box = { s: string; i: number; p?: string }
+function scambiaPosizione(mese: string, g: number, t: Turno, x: Box, y: Box): Posizione | { tipo: 'errore'; msg: string } {
+  const nome = NOME_TURNO[t].toLowerCase(), d = dataBreve(mese, g)
+  if (t !== 'm' && t !== 'p') return { tipo: 'errore', msg: `${x.s} e ${y.s} sono già entrambi in ${nome} ${d}` }
+  if (!x.p || !y.p || x.p === y.p) return { tipo: 'errore', msg: `${x.s} e ${y.s} sono già entrambi in ${nome} ${d}${x.p && x.p === y.p ? `, con la stessa postazione (${x.p})` : ''}` }
+  return {
+    tipo: 'posizione',
+    domanda: `${x.s} e ${y.s} sono entrambi in ${nome} ${d}. Vuoi scambiare la postazione? ${x.s} ${x.p} → ${y.p}, ${y.s} ${y.p} → ${x.p}`,
+    cambi: [
+      { mese, g, t, i: x.i, da: x.s, a: y.s, pos: x.p, descr: `${d} · ${etichetta(t, x.p)} · ${x.s} → ${y.s}` },
+      { mese, g, t, i: y.i, da: y.s, a: x.s, pos: y.p, descr: `${d} · ${etichetta(t, y.p)} · ${y.s} → ${x.s}` },
+    ],
+  }
+}
 
 const TOK_TURNO: Record<string, Turno> = {
   M: 'm', MAT: 'm', MATT: 'm', MATTINA: 'm', P: 'p', POM: 'p', POMERIGGIO: 'p', N: 'n', NOTTE: 'n', NN: 'nn', NOTTINA: 'nn',
@@ -199,8 +217,7 @@ export function interpreta(testo: string, ctx: { mesi: Mese[]; visto: string; og
   if (r2.err) return { tipo: 'errore', msg: r2.err }
   if (r2.scegli) return r2.scegli
   const x2 = r2.x!
-  if (!d2 && x1.t === x2.t) return { tipo: 'errore', msg: `${da} e ${a} sono già entrambi in ${NOME_TURNO[x1.t].toLowerCase()}` }
-  if (d2 && d2.mese === d1.mese && d2.g === d1.g && x1.t === x2.t) return { tipo: 'errore', msg: 'Stesso giorno e stesso turno: niente da scambiare' }
+  if (x1.t === x2.t && dd.mese === d1.mese && dd.g === d1.g) return scambiaPosizione(d1.mese, d1.g, x1.t, { s: da, i: x1.i, p: x1.p }, { s: a, i: x2.i, p: x2.p })
   if (ripetuto(m1, d1, a, x1.t, c1)) return { tipo: 'errore', msg: `${a} è già in ${NOME_TURNO[x1.t].toLowerCase()} ${dataBreve(d1.mese, d1.g)}` }
   if (ripetuto(m2, dd, da, x2.t, c2)) return { tipo: 'errore', msg: `${da} è già in ${NOME_TURNO[x2.t].toLowerCase()} ${dataBreve(dd.mese, dd.g)}` }
   if (d2) {
@@ -227,6 +244,7 @@ export type Composto =
   | { tipo: 'errore'; msg: string }
   | { tipo: 'destinatario'; da: string }
   | { tipo: 'ok'; cambi: Nuovo[]; avvisi: string[] }
+  | Posizione
 
 export const stessoBox = (a: Sel, b: Sel) => a.mese === b.mese && a.g === b.g && a.t === b.t && a.i === b.i
 const confronta = (a: Sel, b: Sel) => a.mese.localeCompare(b.mese) || a.g - b.g || TURNI.indexOf(a.t) - TURNI.indexOf(b.t)
@@ -237,6 +255,10 @@ export function componi(sel: Sel[], mesi: Mese[], dest?: string | null, note?: S
   if (persone.length > 2) return { tipo: 'errore', msg: `Hai toccato turni di ${persone.length} persone (${persone.join(', ')}): un cambio è tra due` }
   if (persone.length === 1 && !dest) return { tipo: 'destinatario', da: persone[0] }
   if (persone.length === 1 && dest === persone[0]) return { tipo: 'errore', msg: 'Il turno è già suo' }
+  if (sel.length === 2 && persone.length === 2) {
+    const [x, y] = sel
+    if (x.mese === y.mese && x.g === y.g && x.t === y.t) return scambiaPosizione(x.mese, x.g, x.t, x, y)
+  }
   const altro = (s: string) => (persone.length === 2 ? persone.find((p) => p !== s)! : dest!)
   const avvisi: string[] = []
   const cambi: Nuovo[] = []
@@ -245,7 +267,7 @@ export function componi(sel: Sel[], mesi: Mese[], dest?: string | null, note?: S
     if (!m) return { tipo: 'errore', msg: 'Prospetto non trovato: ricarica la pagina' }
     const a = altro(x.s)
     const lascia = (s: string, t: Turno) => sel.some((y) => y.s === s && y.mese === x.mese && y.g === x.g && y.t === t)
-    if (lascia(a, x.t)) return { tipo: 'errore', msg: `${dataBreve(x.mese, x.g)}: ${x.s} e ${a} sono già entrambi in ${NOME_TURNO[x.t].toLowerCase()}` }
+    if (lascia(a, x.t)) return { tipo: 'errore', msg: `${dataBreve(x.mese, x.g)}: ${x.s} e ${a} sono già entrambi in ${NOME_TURNO[x.t].toLowerCase()}. Per scambiare la postazione tocca solo quei due box` }
     if (cella(m, x.g, x.t).some((y) => y.s === a && !y.barrato)) return { tipo: 'errore', msg: `${a} è già in ${NOME_TURNO[x.t].toLowerCase()} ${dataBreve(x.mese, x.g)}` }
     const altri = turniDi(m, x.g, a, cambiDel(m)).filter((y) => y.t !== x.t && !lascia(a, y.t))
     if (altri.length) avvisi.push(`${a} ${dataBreve(x.mese, x.g)} è anche in ${altri.map((y) => etichetta(y.t, y.p)).join(', ')}`)

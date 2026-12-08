@@ -42,6 +42,19 @@ function Anteprima({ cambi, avvisi, sigla, invio, salva }: { cambi: Nuovo[]; avv
   )
 }
 
+/* Stesso giorno e stesso turno: chiede se scambiare la postazione; con «Sì» lo segna subito */
+function DomandaPosizione({ domanda, invio, si, no }: { domanda: string; invio: boolean; si: () => void; no: () => void }) {
+  return (
+    <div className="flex flex-col gap-1.5 rounded-xl bg-oro3 p-2.5">
+      <p className="text-[14px] font-bold">{domanda}</p>
+      <div className="flex items-center gap-2">
+        <button onClick={si} disabled={invio} className="rounded-full bg-verde px-4 py-2 text-[14px] font-extrabold text-white disabled:opacity-50">{invio ? 'Salvo…' : 'Sì, scambia'}</button>
+        <button onClick={no} disabled={invio} className="rounded-full border border-linea px-4 py-2 text-[14px] font-bold">No</button>
+      </div>
+    </div>
+  )
+}
+
 /* Pannello della modalità cambio, fisso in alto mentre si scorrono i giorni */
 export function PannelloCambio({ mesi, visto, sigla, sel, setSel, esci, aggiornato }: {
   mesi: Mese[]; visto: string; sigla: string; sel: Sel[]; setSel: (s: Sel[]) => void; esci: () => void; aggiornato: () => void
@@ -60,12 +73,12 @@ export function PannelloCambio({ mesi, visto, sigla, sel, setSel, esci, aggiorna
   const composto = useMemo(() => componi(sel, mesi, /^[A-Z]{2,3}$/.test(D) ? D : null, note), [sel, mesi, D, note])
   const esito = useMemo(() => interpreta(testo, { mesi, visto, sigleNote: note, scelte }), [testo, mesi, visto, note, scelte])
 
-  const salva = async (cambi: Nuovo[]) => {
+  const salva = async (cambi: Nuovo[], fatto = 'Cambio segnato: lo vedono tutti.') => {
     setInvio(true); setMsg(null)
     try {
       await chiama({ azione: 'aggiungi', autore: sigla || null, cambi: cambi.map(({ descr: _d, ...c }) => c) })
       setSel([]); setDest(''); setTesto(''); setScelte({}); aggiornato()
-      setMsg({ ok: true, t: 'Cambio segnato: lo vedono tutti.' })
+      setMsg({ ok: true, t: fatto })
     } catch (e) { setMsg({ ok: false, t: (e as Error).message }) } finally { setInvio(false) }
   }
 
@@ -107,6 +120,7 @@ export function PannelloCambio({ mesi, visto, sigla, sel, setSel, esci, aggiorna
             </div>
           )}
           {esito.tipo === 'ok' && <Anteprima cambi={esito.cambi} avvisi={esito.avvisi} sigla={sigla} invio={invio} salva={() => salva(esito.cambi)} />}
+          {esito.tipo === 'posizione' && <DomandaPosizione domanda={esito.domanda} invio={invio} si={() => salva(esito.cambi, 'Postazioni scambiate: lo vedono tutti.')} no={() => setTesto('')} />}
         </div>
       )}
 
@@ -136,6 +150,7 @@ export function PannelloCambio({ mesi, visto, sigla, sel, setSel, esci, aggiorna
         </div>
       )}
       {composto.tipo === 'errore' && <p className="text-[13px] font-bold text-bordeaux">{composto.msg}</p>}
+      {composto.tipo === 'posizione' && <DomandaPosizione domanda={composto.domanda} invio={invio} si={() => salva(composto.cambi, 'Postazioni scambiate: lo vedono tutti.')} no={() => setSel([])} />}
       {composto.tipo === 'ok' && <Anteprima cambi={composto.cambi} avvisi={composto.avvisi} sigla={sigla} invio={invio} salva={() => salva(composto.cambi)} />}
       {msg && <p className={`text-[13px] font-bold ${msg.ok ? 'text-verde' : 'text-bordeaux'}`}>{msg.t}</p>}
     </section>
