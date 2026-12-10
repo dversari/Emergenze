@@ -139,6 +139,43 @@ Torni in Pronto Soccorso se: non riesce a bere o vomita tutto, urina pochissimo,
 - Si allega richiesta per visita allergologica.`,
   },
   {
+    id: 'orticaria', nome: 'Orticaria: dieta povera di istamina', gruppo: 'Allergie e intolleranze',
+    testo: `Consigli alimentari in corso di orticaria
+
+Per 2–3 settimane, finché i pomfi non scompaiono, riduca gli alimenti ricchi di istamina e tiramina o che liberano istamina. Non è una dieta da seguire per sempre: se dopo 3 settimane non nota miglioramento non serve proseguirla; quando l'orticaria è passata reintroduca gli alimenti uno alla volta.
+
+Ricchi di istamina e tiramina (stagionati, fermentati, conservati):
+- Formaggi stagionati: parmigiano, grana, pecorino, gorgonzola, emmental, fontina, provolone.
+- Salumi e insaccati: salame, prosciutto crudo, speck, salsiccia, wurstel, carne in scatola.
+- Pesce in scatola, affumicato, salato o marinato (tonno, sgombro, sardine, acciughe, aringhe, salmone affumicato), pesce non freschissimo, frutti di mare e crostacei.
+- Vino (soprattutto rosso), birra, spumante, superalcolici.
+- Crauti, sottaceti, salsa di soia e altri prodotti di soia fermentati, aceto, dadi ed estratti per brodo, lievito di birra.
+- Pomodoro e derivati (passata, ketchup), spinaci, melanzane, avocado, fave.
+- Avanzi conservati a lungo in frigorifero: l'istamina aumenta con il tempo; mangi cibi freschi o surgelati.
+
+Liberano istamina:
+- Fragole, agrumi, ananas, kiwi, banana, papaya.
+- Frutta secca (noci, nocciole, arachidi), cacao e cioccolato.
+- Albume d'uovo crudo o poco cotto.
+- Additivi: coloranti (tartrazina E102), conservanti (benzoati E210–E219, solfiti E220–E228, presenti in vino, frutta secca e sottaceti), glutammato (E621): legga le etichette.
+
+Da preferire:
+- Carne e pesce freschi, cotti semplicemente.
+- Pasta, riso, pane, patate, mais.
+- Uova ben cotte; latte, mozzarella, ricotta e altri formaggi freschi.
+- Verdure fresche (tranne quelle sopra); frutta come mela, pera, pesca, albicocca, melone, anguria.
+- Acqua; olio extravergine d'oliva.
+
+Altri consigli:
+- Eviti antinfiammatori e aspirina (ibuprofene, ketoprofene, diclofenac): peggiorano l'orticaria. Per il dolore usi il paracetamolo.
+- Niente alcol.
+- Eviti il calore (docce e bagni caldi, sauna), sforzi intensi, abiti stretti; non si gratti: impacchi freschi danno sollievo.
+- [Cetirizina 10 mg 1 compressa al giorno, la sera (può dare sonnolenza: non guidi se si sente assonnato); se il prurito persiste [...].]
+- Se l'orticaria dura più di 6 settimane il medico curante valuterà la visita allergologica.
+
+Torni in Pronto Soccorso o chiami il 112 se: gonfiore di labbra, lingua o gola, voce rauca, difficoltà a respirare o a deglutire, svenimento o forte debolezza, vomito ripetuto o forte dolore addominale.`,
+  },
+  {
     id: 'lattosio', nome: 'Intolleranza al lattosio', gruppo: 'Allergie e intolleranze',
     testo: `Consigli per l'intolleranza al lattosio
 
