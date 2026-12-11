@@ -394,6 +394,48 @@ DA NON DIMENTICARE
   },
   // ─── Traumi e muscolo-scheletrico ───
   {
+    id: 'politrauma', nome: 'Politrauma / trauma maggiore', gruppo: 'Traumi',
+    testo: `ANAMNESI (paziente, 118, testimoni)
+Trauma alle ore [...]. Arrivo [con 118 (MSA / MSB / elisoccorso) / mezzi propri], pre-allerta [sì / no].
+Dinamica: [incidente stradale come (conducente / passeggero anteriore / posteriore) di (auto / moto / bici / monopattino / mezzo pesante) / pedone investito / caduta da altezza di ... m / precipitazione / schiacciamento / aggressione / ferita penetrante da (arma bianca / arma da fuoco) / ...].
+Incidente stradale: velocità stimata [...] km/h, urto [frontale / laterale lato ... / posteriore / ribaltamento], cintura [allacciata / non allacciata], airbag [esploso / no], casco [indossato / no], [eiezione dal veicolo / incarcerazione con estricazione di ... min / deformazione dell'abitacolo / deceduti nello stesso veicolo / proiezione a ... m].
+Caduta: altezza [...] m, superficie d'impatto [...], prima parte colpita [...]. Causa della caduta: [accidentale / sincope / malore / ...].
+Perdita di coscienza: [nega / riferita, durata ...]. Amnesia [...]. Sintomi riferiti: [dolore a ... / dispnea / dolore toracico / dolore addominale / parestesie / deficit di forza / cefalea / vomito].
+Parametri e trattamenti del 118: [GCS ..., PAS ..., FC ..., SpO2 ...; immobilizzazione (collare, tavola/materassino, fascia pelvica, laccio emostatico alle ore ...); accessi; liquidi ...; acido tranexamico alle ore ...; analgesia ...; IOT / decompressione toracica].
+AMPLE — Allergie: [...]. Terapia: anticoagulanti (farmaco, dose, ultima assunzione ore ...) [...], antiaggreganti [...], beta-bloccanti [...]. Gravidanza / ultima mestruazione: [...]. Ultimo pasto: [...].
+Alcol / sostanze: [...]. Copertura antitetanica: [...].
+${GENERALE}
+
+ESAME OBIETTIVO (xABCDE)
+${PARAMETRI} Shock index (FC/PAS) [...].
+x – Emorragie esterne: [assenti / ... controllata con compressione / laccio a ... alle ore ...].
+A – Vie aeree: [pervie], parla [con voce normale], non stridore, non corpi estranei né sangue nel cavo orale; trachea [in asse]. Rachide cervicale [immobilizzato con collare / restrizione manuale].
+B – Respiro: FR [...], eupnoico, espansione toracica [simmetrica], non movimento paradosso, non enfisema sottocutaneo, giugulari [non turgide]. MV [presente e simmetrico] bilateralmente, percussione [normale]. Parete toracica: [non dolente alla compressione / dolore e crepitio su coste ... dx/sx / ferita ...].
+C – Circolo: cute [calda, rosea, asciutta / pallida, fredda, sudata], refill [< 2 s], polsi radiali [validi]. Toni cardiaci [validi, ritmici, non ovattati]. Addome [trattabile]; bacino [stabile, non dolente] (palpazione delicata, una sola volta; fascia pelvica [no / sì]). Femori [non deformità].
+eFAST: pericardio [no versamento], Morison [no liquido], splenorenale [no liquido], Douglas [no liquido], pleure [sliding presente bilateralmente, no versamento].
+D – Neurologico: GCS [15] (E[4] V[5] M[6]); pupille [isocoriche, normoreagenti]; motilità e sensibilità ai 4 arti [conservate]; glicemia [...].
+E – Esposizione: spogliato completamente, rotolamento in blocco: dorso, rachide [non dolente, non scalini], perineo e meato uretrale [non sangue, non ematomi]. TC [...] °C, coperto e riscaldato.
+
+VALUTAZIONE SECONDARIA
+Capo: [non ferite / ferita lacero-contusa di ... cm in regione ...]; non segni di frattura della base (ecchimosi periorbitarie, segno di Battle, oto-rinoliquorrea, emotimpano).
+Volto: [non deformità], [non] instabilità del massiccio facciale, occlusione dentaria [conservata]; occhi: acuità [...], [non] lesioni del globo.
+Collo: [non ferite], [non] ematomi, [non] dolorabilità delle spinose cervicali.
+Torace: [non segno della cintura / ecchimosi da cintura], [...].
+Addome: [non] segno della cintura, [non] ecchimosi ai fianchi o periombelicali, [trattabile / dolente in ... / difesa], peristalsi [...].
+Rachide toraco-lombare: [non dolente alla palpazione, non scalini].
+Arti: [non deformità / deformità di ... dx/sx], [non] ferite (esposizione), [non] dolorabilità a ...; polsi distali [presenti e simmetrici], refill, sensibilità e motilità distali [conservate]; compartimenti [morbidi].
+Cute: escoriazioni / ecchimosi / ustioni [...].
+
+DA NON DIMENTICARE
+- Criteri di trauma maggiore: dinamica ad alta energia (eiezione, deceduto nello stesso abitacolo, caduta > 3 m, pedone o ciclista investito > 30 km/h, motociclista > 30 km/h, incarcerazione), GCS < 14, PAS < 90, FR < 10 o > 29, lesioni penetranti di testa-collo-tronco, torace instabile, ≥ 2 fratture di ossa lunghe prossimali, bacino instabile, amputazione o arto maciullato, paralisi.
+- Pericolo di vita in valutazione primaria: pneumotorace iperteso, emotorace massivo, tamponamento, volet costale, emoperitoneo, bacino instabile → trattare subito, prima delle immagini.
+- Ipotensione permissiva (PAS 80–90; PAM ≥ 80 se trauma cranico), acido tranexamico entro 3 h, emoderivati presto, calcio, evitare l'ipotermia.
+- Esami: emocromo, coagulazione e fibrinogeno, gruppo e prove crociate, EGA con lattati e deficit di basi, funzione renale, CK, β-hCG nella donna fertile, alcolemia e tossici; ECG.
+- Stabile → TC total body con contrasto; instabile → sala, non TC. Neurochirurgia, chirurgia toracica, aorta e angioembolizzazione: Careggi (Torregalli per l'embolizzazione secondo l'orario).
+- Anziano o anticoagulato: shock con PA «normale», soglia bassa per TC e ricovero; reversal degli anticoagulanti.
+- Profilassi antitetanica; antibiotico entro 1 h nelle fratture esposte. Rivalutazione terziaria a 24 h per le lesioni sfuggite.`,
+  },
+  {
     id: 'trauma-cranico', nome: 'Trauma cranico', gruppo: 'Traumi',
     testo: `ANAMNESI
 Trauma cranico alle ore [...] da [caduta accidentale dalla stazione eretta / caduta da altezza di ... m o da più di 5 scalini / incidente stradale (...) / aggressione / ...]. Causa della caduta: [accidentale / sincope / malore / ...].
