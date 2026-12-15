@@ -2187,7 +2187,7 @@ export const LINEE_GUIDA: LineaGuida[] = [
       'Febbre e meningismo: PDTA meningite.',
       'Senza segni d’allarme: distinguere emicrania, tensiva e grappolo con la tabella dei criteri.',
       'Emicrania: metoclopramide ev ± FANS ev (dexketoprofene o ketorolac), oppure sumatriptan sc; blocco del nervo grande occipitale se c’è chi lo sa fare. Desametasone ev contro le recidive.',
-      'Emicrania: niente oppioidi; il paracetamolo ev non è raccomandato (AHS 2025).',
+      'Emicrania: niente oppioidi. Il paracetamolo ev non è di prima scelta: resta un’opzione in gravidanza o se i FANS sono controindicati.',
       'Altre cause da non perdere: trombosi venosa cerebrale, dissezione carotidea o vertebrale, intossicazione da CO, arterite temporale (> 50 anni, VES/PCR), glaucoma acuto, crisi ipertensiva, preeclampsia.',
     ],
     sezioni: [
@@ -2201,7 +2201,8 @@ export const LINEE_GUIDA: LineaGuida[] = [
           'Contro le recidive: desametasone (Soldesam) 8 mg ev, 1 fiala da 8 mg/2 mL, prima della dimissione (B).',
           'Se non basta (C): clorpromazina (Largactil) 12,5–25 mg ev = 0,5–1 mL della fiala da 50 mg/2 mL, diluita e lenta (ipotensione, QT); valproato (Depakin) 400–1000 mg ev, mai in gravidanza.',
           'Proclorperazina ev 10 mg (A) è la prima scelta AHS, ma in Italia Stemetil risulta solo in compresse e supposte: al suo posto metoclopramide.',
-          'Da non dare: oppioidi (idromorfone: A contro; morfina: C contro), paracetamolo ev (C contro).',
+          'Paracetamolo ev: non di prima scelta nell’emicrania (AHS 2025, C contro: prove discordanti). Resta un’opzione, con metoclopramide, in gravidanza o se i FANS sono controindicati.',
+          'Da non dare: oppioidi (idromorfone: A contro; morfina: C contro).',
           'Senza prove sufficienti (U): magnesio solfato, ketamina, propofol, lidocaina ev, ibuprofene ev, soluzione fisiologica come terapia del dolore.',
         ],
       },
@@ -2219,6 +2220,7 @@ export const LINEE_GUIDA: LineaGuida[] = [
         titolo: 'Tensiva e grappolo: terapia',
         punti: [
           'Tensiva: ibuprofene (Brufen) 400–600 mg o paracetamolo (Tachipirina) 1 g per bocca.',
+          'Tensiva, se non basta: metoclopramide (Plasil) 1 fiala da 10 mg ev in 15 min. Benzodiazepine e miorilassanti non sono raccomandati come analgesici; benzodiazepina in dose singola solo se c’è ansia marcata.',
           'Grappolo: ossigeno 12–15 L/min con reservoir per 15 min; sumatriptan (Imigran) 6 mg sc, stesse controindicazioni.',
         ],
       },
@@ -2231,7 +2233,7 @@ export const LINEE_GUIDA: LineaGuida[] = [
       },
     ],
     aggiornamenti: [
-      { data: '2026-12-15', testo: 'Su proposta di E. Bosco: terapia dell’emicrania secondo AHS 2025 e tabella dei criteri ICHD-3 per emicrania, tensiva e grappolo.' },
+      { data: '2026-12-15', testo: 'Su proposta di E. Bosco: terapia dell’emicrania secondo AHS 2025 e tabella dei criteri ICHD-3 per emicrania, tensiva e grappolo. Tensiva: EFNS 2010 e revisione sistematica Weinman 2014 (metoclopramide ev).' },
       { data: '2025-12-01', testo: 'AHS 2025: proclorperazina ev e blocco del grande occipitale salgono al livello A; dexketoprofene e ketorolac ev al livello B; idromorfone da non dare, paracetamolo ev non raccomandato.', link: { etichetta: 'Headache 2026', url: 'https://doi.org/10.1111/head.70016' } },
       { data: '2019-10-01', testo: 'ACEP 2019: ESA esclusa con TC negativa entro 6 h; metoclopramide e FANS di prima scelta; oppioidi da evitare.' },
     ],
