@@ -22,7 +22,7 @@ const FARMACI = [
   'dabigatran', 'edoxaban', 'fondaparinux', 'warfarin', 'acenocumarolo', 'idarucizumab', 'andexanet', 'protamina', 'vitamina K',
   'complesso protrombinico', 'acido tranexamico', 'fibrinogeno', 'caplacizumab', 'rituximab', 'eculizumab', 'ravulizumab', 'atorvastatina',
   'metilprednisolone', 'prednisone', 'prednisolone', 'betametasone', 'mometasone', 'clorfenamina', 'cetirizina', 'ketotifene',
-  'paracetamolo', 'ibuprofene', 'ketorolac', 'diclofenac', 'tramadolo', 'oxazepam', 'sumatriptan', 'lacosamide', 'colchicina',
+  'paracetamolo', 'ibuprofene', 'ketorolac', 'dexketoprofene', 'bupivacaina', 'proclorperazina', 'diclofenac', 'tramadolo', 'oxazepam', 'sumatriptan', 'lacosamide', 'colchicina',
   'omeprazolo', 'pantoprazolo', 'esomeprazolo', 'alginato', 'macrogol', 'lattulosio', 'octreotide', 'terlipressina',
   'ipratropio', 'polistirene sulfonato', 'bicarbonato di sodio', 'bicarbonato', 'mannitolo', 'glucosio', 'idrossocobalamina', 'anticorpi antidigossina',
   'amoxicillina', 'clavulanato', 'ampicillina', 'piperacillina', 'tazobactam', 'ceftriaxone', 'cefotaxime', 'cefazolina', 'ceftazidima', 'cefepime',

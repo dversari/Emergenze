@@ -599,7 +599,7 @@ export const ALGORITMI: Record<string, { titolo: string; nota?: string; nodi: No
   },
   cefalea: {
     titolo: 'Algoritmo cefalea acuta',
-    nota: 'ACEP 2019. Dosi per 70 kg.',
+    nota: 'ACEP 2019, AHS 2025 (emicrania). Dosi per 70 kg.',
     nodi: [
       { tipo: 'avvio', titolo: 'Cefalea in PS', righe: ['PA, temperatura, esame neurologico, fundus se possibile.'] },
       { tipo: 'decisione', titolo: 'Segni d’allarme?' },
@@ -612,13 +612,27 @@ export const ALGORITMI: Record<string, { titolo: string; nota?: string; nodi: No
         ],
       },
       {
-        tipo: 'terapia', titolo: 'Terapia',
-        righe: [
-          'Metoclopramide (Plasil) 10 mg ev in 15 min.',
-          '± ketorolac (Toradol) 30 mg ev o paracetamolo 1 g ev.',
-          'Emicrania: desametasone (Soldesam) 8–10 mg ev contro le recidive.',
-          'Grappolo: ossigeno 12–15 L/min per 15 min.',
-          'Evitare gli oppioidi.',
+        tipo: 'decisione', titolo: 'Primaria: quale?', righe: ['Emicrania 4–72 h, tensiva 30 min – 7 giorni, grappolo 15–180 min: tabella dei criteri.'],
+      },
+      {
+        tipo: 'rami', rami: [
+          {
+            etichetta: 'Emicrania', tono: 'neutro', nodi: [
+              {
+                tipo: 'terapia', titolo: 'Metoclopramide ± FANS ev', vedi: 'Emicrania: terapia (AHS 2025)',
+                righe: [
+                  'Metoclopramide (Plasil) 1 fiala da 10 mg ev in 15 min.',
+                  '± dexketoprofene (Enantyum) 1 fiala da 50 mg ev o ketorolac (Toradol) 1 fiala da 30 mg ev.',
+                  'Oppure sumatriptan (Imigran) 6 mg sc se nessuna controindicazione vascolare.',
+                  'Desametasone (Soldesam) 1 fiala da 8 mg ev contro le recidive.',
+                  'Niente oppioidi né paracetamolo ev.',
+                ],
+              },
+              { tipo: 'passo', titolo: 'Non basta: blocco del grande occipitale', vedi: 'Blocco del nervo grande occipitale' },
+            ],
+          },
+          { etichetta: 'Tensiva', tono: 'neutro', nodi: [{ tipo: 'terapia', titolo: 'Per bocca', righe: ['Ibuprofene (Brufen) 400–600 mg o paracetamolo (Tachipirina) 1 g.'] }] },
+          { etichetta: 'Grappolo', tono: 'neutro', nodi: [{ tipo: 'terapia', titolo: 'Ossigeno 12–15 L/min per 15 min', righe: ['Con reservoir. Sumatriptan (Imigran) 6 mg sc se nessuna controindicazione vascolare.'] }] },
         ],
       },
       { tipo: 'esito', titolo: 'Dimissione se risolta e senza segni d’allarme', vai: [{ etichetta: 'Dimissione cefalea', to: '/dimissioni?apri=cefalea' }] },

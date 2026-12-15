@@ -46,6 +46,9 @@ export const REVISIONI: Record<string, Revisione[]> = {
   'linee-guida/diverticolite': [
     { sigla: 'EB', data: '2026-11-16', esito: 'aperta', nota: 'Scheda scritta da E. Bosco e integrata (Hinchey, ricovero, terapia a domicilio e in ospedale, colonscopia).' },
   ],
+  'linee-guida/cefalea': [
+    { sigla: 'EB', data: '2026-12-15', esito: 'aperta', nota: 'Proposta: terapia dell’emicrania secondo AHS 2025 e tabella dei criteri diagnostici (emicrania, tensiva, grappolo).' },
+  ],
   'linee-guida/stemi': [
     { sigla: 'CZ', data: '2026-11-17', esito: 'aperta', nota: 'Revisione del PDTA.', impronta: 'a93e6449' },
   ],
